@@ -17,6 +17,7 @@ import {
   Library,
   MessageSquarePlus,
   Rocket,
+  Trophy,
   Users,
   Wind,
 } from 'lucide-react';
@@ -113,7 +114,7 @@ export default function DashboardPage() {
                 </div>
               </CardContent>
               <CardFooter>
-                <Link href="/profile" className="text-sm text-primary hover:underline">
+                <Link href="/gamification" className="text-sm text-primary hover:underline">
                   View all achievements
                 </Link>
               </CardFooter>
@@ -181,6 +182,11 @@ export default function DashboardPage() {
               href="/ar-therapy"
               icon={<Wind />}
               title="AR & Breathing"
+            />
+             <QuickLinkCard
+              href="/gamification"
+              icon={<Trophy />}
+              title="Progress"
             />
             <QuickLinkCard
               href="/admin/dashboard"

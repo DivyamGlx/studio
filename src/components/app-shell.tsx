@@ -1,5 +1,6 @@
 'use client';
 import {
+  AlertTriangle,
   Bot,
   Calendar,
   HeartPulse,
@@ -8,6 +9,8 @@ import {
   LogIn,
   LogOut,
   Settings,
+  Shield,
+  Trophy,
   User,
   Users,
   Wind,
@@ -61,10 +64,16 @@ const mainNavItems: NavItem[] = [
     protected: true,
   },
   {
-    title: 'Breathing',
+    title: 'AR & Breathing',
     href: '/ar-therapy',
     icon: Wind,
   },
+  {
+    title: 'Gamification',
+    href: '/gamification',
+    icon: Trophy,
+    protected: true,
+  }
 ];
 
 const adminNavItems: NavItem[] = [
@@ -81,7 +90,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   
   const getPageTitle = () => {
-    const allItems = [...mainNavItems, ...adminNavItems, {title: 'Profile', href: '/profile', icon: User}];
+    const allItems = [...mainNavItems, ...adminNavItems, {title: 'Profile', href: '/profile', icon: User}, {title: 'Gamification', href: '/gamification', icon: Trophy}];
     const item = allItems.find(item => pathname.startsWith(item.href) && item.href !== '/');
     if(pathname === '/') return 'Dashboard';
     if(item) return item.title;
@@ -110,7 +119,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           )}
         </SidebarContent>
         <SidebarFooter>
-          {user && <MainNav items={[{ title: 'Settings', href: '/profile', icon: Settings, protected: true }]} />}
+            {user && <MainNav items={[{ title: 'Settings', href: '/profile', icon: Settings, protected: true }]} />}
+            <div className="p-2">
+                 <Button className="w-full justify-center bg-destructive/10 text-destructive hover:bg-destructive/20" asChild>
+                    <Link href="#">
+                        <AlertTriangle/>
+                        <span>Get Help Now</span>
+                    </Link>
+                </Button>
+            </div>
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
@@ -120,9 +137,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <h1 className="font-headline text-xl font-semibold">{getPageTitle()}</h1>
           </div>
           {loading ? null : user ? <UserNav /> : (
-            <Button asChild>
-                <Link href="/login"><LogIn className="mr-2"/> Login</Link>
-            </Button>
+            <div className='flex items-center gap-2'>
+                <Button variant="ghost" asChild>
+                    <Link href="/login"><LogIn className="mr-2"/> Login</Link>
+                </Button>
+                <Button asChild>
+                    <Link href="/register">Register</Link>
+                </Button>
+            </div>
           )}
         </header>
         <main className="flex-1 overflow-y-auto">{children}</main>
