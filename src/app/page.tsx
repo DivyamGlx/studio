@@ -77,61 +77,60 @@ export default function DashboardPage() {
         </p>
       </header>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="grid gap-6 lg:col-span-2">
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <MoodCheckCard />
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <MoodCheckCard />
 
-            <Card>
-              <CardHeader>
-                <CardTitle className="font-headline flex items-center gap-2">
-                  <Rocket className="size-5" />
-                  Your Progress
-                </CardTitle>
-                <CardDescription>
-                  Keep up the great work on your wellness journey!
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex justify-between">
-                  <span className="font-medium">Points</span>
-                  <span className="font-bold text-primary">1,250 PTS</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="font-medium">Level</span>
-                  <Badge variant="secondary">Level 5: Mindful Explorer</Badge>
-                </div>
-                <div>
-                  <div className="mb-1 flex justify-between">
-                    <span className="text-sm text-muted-foreground">
-                      Next Level
-                    </span>
-                    <span className="text-sm text-muted-foreground">
-                      1250 / 2000
-                    </span>
-                  </div>
-                  <Progress value={62.5} />
-                </div>
-              </CardContent>
-              <CardFooter>
-                <Link href="/gamification" className="text-sm text-primary hover:underline">
-                  View all achievements
-                </Link>
-              </CardFooter>
-            </Card>
-          </div>
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle className="font-headline flex items-center gap-2">
+              <Rocket className="size-5" />
+              Your Progress
+            </CardTitle>
+            <CardDescription>
+              Keep up the great work on your wellness journey!
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex justify-between">
+              <span className="font-medium">Points</span>
+              <span className="font-bold text-primary">1,250 PTS</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="font-medium">Level</span>
+              <Badge variant="secondary">Level 5: Mindful Explorer</Badge>
+            </div>
+            <div>
+              <div className="mb-1 flex justify-between">
+                <span className="text-sm text-muted-foreground">
+                  Next Level
+                </span>
+                <span className="text-sm text-muted-foreground">
+                  1250 / 2000
+                </span>
+              </div>
+              <Progress value={62.5} />
+            </div>
+          </CardContent>
+          <CardFooter>
+            <Link href="/gamification" className="text-sm text-primary hover:underline">
+              View all achievements
+            </Link>
+          </CardFooter>
+        </Card>
+      </div>
 
-          <Card>
+      <div className="grid grid-cols-1 gap-8">
+         <Card>
             <CardHeader>
               <CardTitle className="font-headline">Daily Quests</CardTitle>
               <CardDescription>
                 Complete tasks to earn points and build healthy habits.
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="grid gap-4 md:grid-cols-3">
               {quests.map((quest, index) => (
-                <div key={index} className="flex items-center gap-4">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary">
+                <div key={index} className="flex items-center gap-4 rounded-lg border p-4">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-secondary">
                     {quest.icon}
                   </div>
                   <div className="flex-1">
@@ -147,55 +146,55 @@ export default function DashboardPage() {
               ))}
             </CardContent>
           </Card>
-        </div>
-
-        <Card className="lg:col-span-1">
-          <CardHeader>
-            <CardTitle className="font-headline flex items-center gap-2">
-              <LayoutGrid className="size-5" />
-              Quick Links
-            </CardTitle>
-            <CardDescription>Access key features quickly.</CardDescription>
-          </CardHeader>
-          <CardContent className="grid grid-cols-2 gap-4">
-            <QuickLinkCard
-              href="/chatbot"
-              icon={<Bot />}
-              title="AI Chatbot"
-            />
-            <QuickLinkCard
-              href="/resources"
-              icon={<Library />}
-              title="Resources"
-            />
-            <QuickLinkCard
-              href="/appointments"
-              icon={<Calendar />}
-              title="Appointments"
-            />
-            <QuickLinkCard
-              href="/forum"
-              icon={<Users />}
-              title="Community"
-            />
-            <QuickLinkCard
-              href="/ar-therapy"
-              icon={<Wind />}
-              title="AR & Breathing"
-            />
-             <QuickLinkCard
-              href="/gamification"
-              icon={<Trophy />}
-              title="Progress"
-            />
-            <QuickLinkCard
-              href="/admin/dashboard"
-              icon={<HeartPulse />}
-              title="Admin Panel"
-            />
-          </CardContent>
-        </Card>
       </div>
+      
+      <Card>
+        <CardHeader>
+          <CardTitle className="font-headline flex items-center gap-2">
+            <LayoutGrid className="size-5" />
+            Quick Links
+          </CardTitle>
+          <CardDescription>Access key features quickly.</CardDescription>
+        </CardHeader>
+        <CardContent className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
+          <QuickLinkCard
+            href="/chatbot"
+            icon={<Bot />}
+            title="AI Chatbot"
+          />
+          <QuickLinkCard
+            href="/resources"
+            icon={<Library />}
+            title="Resources"
+          />
+          <QuickLinkCard
+            href="/appointments"
+            icon={<Calendar />}
+            title="Appointments"
+          />
+          <QuickLinkCard
+            href="/forum"
+            icon={<Users />}
+            title="Community"
+          />
+          <QuickLinkCard
+            href="/ar-therapy"
+            icon={<Wind />}
+            title="AR & Breathing"
+          />
+            <QuickLinkCard
+            href="/gamification"
+            icon={<Trophy />}
+            title="Progress"
+          />
+          <QuickLinkCard
+            href="/admin/dashboard"
+            icon={<HeartPulse />}
+            title="Admin Panel"
+          />
+        </CardContent>
+      </Card>
+
     </div>
   );
 }
