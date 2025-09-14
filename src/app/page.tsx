@@ -13,13 +13,13 @@ import { Progress } from '@/components/ui/progress';
 import {
   Bot,
   Calendar,
-  Camera,
   HeartPulse,
   LayoutGrid,
   Library,
   MessageSquarePlus,
   Rocket,
   Users,
+  Wind,
 } from 'lucide-react';
 import Link from 'next/link';
 import { QuickLinkCard } from '@/components/dashboard/quick-link-card';
@@ -47,7 +47,7 @@ const quests = [
     title: 'Mindful Moment',
     description: 'Complete a breathing exercise.',
     points: 30,
-    icon: <Camera className="size-5 text-primary" />,
+    icon: <Wind className="size-5 text-primary" />,
     completed: false,
   },
 ];
@@ -180,7 +180,7 @@ export default function DashboardPage() {
             />
             <QuickLinkCard
               href="/ar-therapy"
-              icon={<Camera />}
+              icon={<Wind />}
               title="Breathing"
             />
             <QuickLinkCard

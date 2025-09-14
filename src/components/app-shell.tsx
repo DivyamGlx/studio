@@ -2,7 +2,6 @@
 import {
   Bot,
   Calendar,
-  Camera,
   HeartPulse,
   LayoutDashboard,
   Library,
@@ -11,6 +10,7 @@ import {
   Settings,
   User,
   Users,
+  Wind,
 } from 'lucide-react';
 import {
   SidebarProvider,
@@ -61,9 +61,9 @@ const mainNavItems: NavItem[] = [
     protected: true,
   },
   {
-    title: 'AR Therapy',
+    title: 'Breathing',
     href: '/ar-therapy',
-    icon: Camera,
+    icon: Wind,
   },
 ];
 
