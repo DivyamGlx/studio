@@ -42,10 +42,6 @@ export default function LoginPage() {
     const onSubmit = (values: z.infer<typeof formSchema>) => {
         login(values.email, values.password);
     }
-    
-    const onDemoLogin = () => {
-        login('demo@example.com', 'demo123');
-    }
 
   return (
     <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center bg-background p-4">
@@ -101,9 +97,6 @@ export default function LoginPage() {
           </div>
           <Button variant="outline" className="w-full" onClick={loginWithGoogle}>
             Google
-          </Button>
-          <Button variant="secondary" className="w-full mt-2" onClick={onDemoLogin}>
-            Login as Demo User
           </Button>
         </CardContent>
         <CardFooter className="justify-center text-sm">
