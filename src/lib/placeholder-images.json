@@ -1,3 +1,52 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "user-avatar-1",
+      "description": "User avatar with a neutral expression",
+      "imageUrl": "https://picsum.photos/seed/avatar1/200/200",
+      "imageHint": "person portrait"
+    },
+    {
+      "id": "counselor-1",
+      "description": "Professional headshot of Dr. Emily Carter",
+      "imageUrl": "https://picsum.photos/seed/counselor1/400/400",
+      "imageHint": "doctor professional"
+    },
+    {
+      "id": "counselor-2",
+      "description": "Professional headshot of Dr. Ben Adams",
+      "imageUrl": "https://picsum.photos/seed/counselor2/400/400",
+      "imageHint": "therapist professional"
+    },
+    {
+      "id": "resource-video-1",
+      "description": "Thumbnail for a video on mindfulness meditation",
+      "imageUrl": "https://picsum.photos/seed/video1/600/400",
+      "imageHint": "meditation nature"
+    },
+    {
+      "id": "resource-audio-1",
+      "description": "Thumbnail for a guided breathing exercise audio",
+      "imageUrl": "https://picsum.photos/seed/audio1/600/400",
+      "imageHint": "calm water"
+    },
+    {
+      "id": "resource-guide-1",
+      "description": "Thumbnail for a PDF guide on managing anxiety",
+      "imageUrl": "https://picsum.photos/seed/guide1/600/400",
+      "imageHint": "journal writing"
+    },
+    {
+      "id": "resource-guide-2",
+      "description": "Thumbnail for a premium guide on cognitive behavioral therapy",
+      "imageUrl": "https://picsum.photos/seed/guide2/600/400",
+      "imageHint": "brain abstract"
+    },
+    {
+      "id": "ar-therapy-1",
+      "description": "Thumbnail for an AR breathing exercise",
+      "imageUrl": "https://picsum.photos/seed/ar1/600/400",
+      "imageHint": "forest light"
+    }
+  ]
 }
