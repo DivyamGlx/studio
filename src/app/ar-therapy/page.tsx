@@ -1,6 +1,6 @@
-
 'use client';
 
+import { useState, useEffect, useRef } from 'react';
 import {
   Card,
   CardContent,
@@ -10,143 +10,225 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Lock, Play, Pause, Maximize, Volume2, VolumeX } from 'lucide-react';
-import { arExercises } from '@/lib/data';
-import { useRef, useState } from 'react';
+import {
+  Play,
+  Pause,
+  Settings,
+  Wind,
+} from 'lucide-react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { cn } from '@/lib/utils';
+
+const breathingPatterns = {
+  '4-4-4': { name: 'Balanced Breathing', intervals: { inhale: 4, hold: 4, exhale: 4 }, total: 12 },
+  '4-7-8': { name: '4-7-8 Breathing', intervals: { inhale: 4, hold: 7, exhale: 8 }, total: 19 },
+  'box': { name: 'Box Breathing', intervals: { inhale: 4, hold: 4, exhale: 4, hold2: 4 }, total: 16 },
+};
+
+type PatternKey = keyof typeof breathingPatterns;
 
 export default function ARTherapyPage() {
-  const [playingVideo, setPlayingVideo] = useState<string | null>(null);
-  const [isMuted, setIsMuted] = useState(false);
-  const videoRefs = useRef<{ [key: string]: HTMLVideoElement | null }>({});
+  const [isSessionActive, setIsSessionActive] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [pattern, setPattern] = useState<PatternKey>('4-4-4');
+  const [phase, setPhase] = useState<'inhale' | 'hold' | 'exhale' | 'hold2'>('inhale');
+  const [countdown, setCountdown] = useState(0);
+  const timerRef = useRef<NodeJS.Timeout>();
+  const phaseRef = useRef(phase);
 
-  const handlePlayPause = (exerciseId: string) => {
-    const video = videoRefs.current[exerciseId];
-    if (video) {
-      if (playingVideo === exerciseId) {
-        video.pause();
-        setPlayingVideo(null);
-      } else {
-        // Pause currently playing video if any
-        if (playingVideo && videoRefs.current[playingVideo]) {
-          videoRefs.current[playingVideo]?.pause();
-        }
-        video.play();
-        setPlayingVideo(exerciseId);
+  useEffect(() => {
+    if (isPlaying) {
+      const currentPattern = breathingPatterns[pattern];
+      const intervals = currentPattern.intervals;
+      
+      const sequence: { phase: 'inhale' | 'hold' | 'exhale' | 'hold2', duration: number }[] = [
+        { phase: 'inhale', duration: intervals.inhale },
+        { phase: 'hold', duration: intervals.hold },
+        { phase: 'exhale', duration: intervals.exhale },
+      ];
+
+      if (pattern === 'box' && 'hold2' in intervals) {
+        sequence.push({ phase: 'hold2', duration: intervals.hold2 });
       }
+
+      let sequenceIndex = 0;
+
+      const runTimer = () => {
+        const currentPhase = sequence[sequenceIndex];
+        phaseRef.current = currentPhase.phase;
+        setPhase(currentPhase.phase);
+        setCountdown(currentPhase.duration);
+
+        timerRef.current = setInterval(() => {
+          setCountdown(prev => {
+            if (prev <= 1) {
+              sequenceIndex = (sequenceIndex + 1) % sequence.length;
+              const nextPhase = sequence[sequenceIndex];
+              phaseRef.current = nextPhase.phase;
+              setPhase(nextPhase.phase);
+              return nextPhase.duration;
+            }
+            return prev - 1;
+          });
+        }, 1000);
+      };
+
+      runTimer();
+    } else {
+      clearInterval(timerRef.current);
     }
+
+    return () => clearInterval(timerRef.current);
+  }, [isPlaying, pattern]);
+
+  const handleTogglePlay = () => {
+    setIsPlaying(!isPlaying);
   };
-  
-  const handleStartSession = (exerciseId: string) => {
-    handlePlayPause(exerciseId);
+
+  const getPhaseText = () => {
+    switch(phase) {
+      case 'inhale': return 'Breathe In...';
+      case 'hold': return 'Hold';
+      case 'exhale': return 'Breathe Out...';
+      case 'hold2': return 'Hold';
+      default: return '';
+    }
   }
 
-  const handleMuteToggle = (exerciseId: string) => {
-    const video = videoRefs.current[exerciseId];
-    if (video) {
-      video.muted = !video.muted;
-      setIsMuted(video.muted);
+  const getSphereClass = () => {
+    if (!isPlaying) return '';
+    const durationMap = {
+      'inhale': breathingPatterns[pattern].intervals.inhale,
+      'hold': 0.5,
+      'hold2': 0.5,
+      'exhale': breathingPatterns[pattern].intervals.exhale,
     }
+    const duration = durationMap[phaseRef.current];
+
+    switch(phaseRef.current) {
+        case 'inhale': return 'animate-inhale';
+        case 'exhale': return 'animate-exhale';
+        default: return 'animate-hold';
+    }
+  }
+  
+  const getSphereStyle = () => {
+    if (!isPlaying) return {};
+    const durationMap = {
+      'inhale': `${breathingPatterns[pattern].intervals.inhale}s`,
+      'exhale': `${breathingPatterns[pattern].intervals.exhale}s`,
+      'hold': '0.5s',
+      'hold2': '0.5s',
+    };
+    return { animationDuration: durationMap[phaseRef.current] };
   };
 
-  const handleFullscreen = (exerciseId: string) => {
-    const video = videoRefs.current[exerciseId];
-    if (video && video.requestFullscreen) {
-      video.requestFullscreen();
-    }
-  };
-
-  const isPlaying = (id: string) => playingVideo === id;
 
   return (
     <div className="p-4 sm:p-6 md:p-8">
+      <style jsx>{`
+        .breathing-sphere {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: radial-gradient(circle, hsl(var(--primary)), hsl(var(--accent)));
+            transition: transform 1s ease-in-out;
+            will-change: transform;
+        }
+        @keyframes inhale {
+            from { transform: scale(1); }
+            to { transform: scale(1.5); }
+        }
+        @keyframes exhale {
+            from { transform: scale(1.5); }
+            to { transform: scale(1); }
+        }
+        @keyframes hold {
+            /* No change in scale */
+        }
+        .animate-inhale {
+            animation-name: inhale;
+            animation-timing-function: ease-out;
+            animation-fill-mode: forwards;
+        }
+        .animate-exhale {
+            animation-name: exhale;
+            animation-timing-function: ease-in;
+            animation-fill-mode: forwards;
+        }
+        .animate-hold {
+            animation-name: hold;
+            animation-timing-function: linear;
+            animation-fill-mode: forwards;
+        }
+      `}</style>
       <header className="mb-8 text-center">
         <h1 className="font-headline text-3xl font-semibold">
-          AR Relaxation Exercises
+          Interactive Breathing Exercises
         </h1>
         <p className="mx-auto mt-2 max-w-2xl text-muted-foreground">
-          Immerse yourself in calming augmented reality experiences designed to
-          reduce stress and promote mindfulness, right from your phone.
+          Center yourself with guided breathing. Select a pattern and follow the visual guide to find your calm.
         </p>
       </header>
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        {arExercises.map((exercise) => (
-          <Card
-            key={exercise.id}
-            className="overflow-hidden transition-shadow hover:shadow-lg"
-          >
-            <div className="relative aspect-video w-full bg-black group">
-              <video
-                ref={(el) => (videoRefs.current[exercise.id] = el)}
-                poster={exercise.imageUrl}
-                className="aspect-video w-full object-cover"
-                data-ai-hint={exercise.imageHint}
-                playsInline
-                onEnded={() => setPlayingVideo(null)}
-                muted={isMuted}
-              >
-                <source src={exercise.videoUrl} type="video/mp4" />
-                Your browser does not support the video tag.
-              </video>
-              
-              {!isPlaying(exercise.id) && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60 text-white">
-                  {exercise.isPremium ? (
-                    <>
-                      <Lock className="size-8" />
-                      <span className="mt-2 font-bold">
-                        Unlock with {exercise.points} points
-                      </span>
-                    </>
-                  ) : (
-                    <Button 
-                      variant="ghost" 
-                      size="lg" 
-                      className="text-white hover:bg-white/10 hover:text-white"
-                      onClick={() => handleStartSession(exercise.id)}
-                    >
-                      <Play className="mr-2 size-6" />
-                      Start Session
-                    </Button>
-                  )}
-                </div>
-              )}
-
-              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/50 to-transparent p-2 opacity-0 transition-opacity group-hover:opacity-100">
-                <div className="flex items-center justify-between text-white">
-                  <Button variant="ghost" size="icon" className="text-white hover:bg-white/10 hover:text-white" onClick={() => handlePlayPause(exercise.id)}>
-                    {isPlaying(exercise.id) ? <Pause className="size-5" /> : <Play className="size-5" />}
-                  </Button>
-                  <div className="flex items-center gap-2">
-                    <Button variant="ghost" size="icon" className="text-white hover:bg-white/10 hover:text-white" onClick={() => handleMuteToggle(exercise.id)}>
-                      {isMuted ? <VolumeX className="size-5" /> : <Volume2 className="size-5" />}
-                    </Button>
-                    <Button variant="ghost" size="icon" className="text-white hover:bg-white/10 hover:text-white" onClick={() => handleFullscreen(exercise.id)}>
-                      <Maximize className="size-5" />
-                    </Button>
-                  </div>
-                </div>
-              </div>
+      <Card className="max-w-2xl mx-auto overflow-hidden">
+        <CardHeader>
+            <div className="flex justify-between items-center">
+                <CardTitle className="font-headline flex items-center gap-2"><Wind/> Breathing Session</CardTitle>
+                {!isSessionActive && (
+                     <Button onClick={() => setIsSessionActive(true)}>Start Session</Button>
+                )}
             </div>
-            <CardHeader>
-              <CardTitle className="font-headline">{exercise.title}</CardTitle>
-              <CardDescription>{exercise.description}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground">
-                Duration: {exercise.duration}
-              </p>
+          {!isSessionActive && <CardDescription>Begin your journey to mindfulness.</CardDescription>}
+        </CardHeader>
+        {isSessionActive && (
+            <CardContent className="flex flex-col items-center justify-center space-y-8 p-8 md:p-12">
+                <div className="relative flex items-center justify-center w-64 h-64">
+                    <div 
+                        className={cn("breathing-sphere shadow-2xl", getSphereClass())}
+                        style={getSphereStyle()}
+                        key={phase} // Re-trigger animation on phase change
+                    />
+                    <div className="absolute flex flex-col items-center justify-center text-center">
+                        <p className="text-xl font-medium text-white mix-blend-difference">{getPhaseText()}</p>
+                        <p className="text-6xl font-bold text-white mix-blend-difference">{countdown}</p>
+                    </div>
+                </div>
+
+                <div className="text-center">
+                    <p className="font-medium">{breathingPatterns[pattern].name}</p>
+                    <p className="text-muted-foreground text-sm">Follow the sphere as it expands and contracts.</p>
+                </div>
             </CardContent>
-            {exercise.isPremium && (
-              <CardFooter>
-                <Button className="w-full" disabled>
-                  Unlock with {exercise.points} points
+        )}
+        {isSessionActive && (
+            <CardFooter className="bg-muted/50 p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div className="flex items-center gap-2">
+                    <Settings className="text-muted-foreground" />
+                    <Select value={pattern} onValueChange={(value) => setPattern(value as PatternKey)} disabled={isPlaying}>
+                        <SelectTrigger className="w-[180px]">
+                            <SelectValue placeholder="Select a pattern" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="4-4-4">{breathingPatterns['4-4-4'].name}</SelectItem>
+                            <SelectItem value="4-7-8">{breathingPatterns['4-7-8'].name}</SelectItem>
+                            <SelectItem value="box">{breathingPatterns['box'].name}</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+                <Button onClick={handleTogglePlay} size="lg">
+                    {isPlaying ? <Pause className="mr-2" /> : <Play className="mr-2" />}
+                    {isPlaying ? 'Pause' : 'Play'}
                 </Button>
-              </CardFooter>
-            )}
-          </Card>
-        ))}
-      </div>
+            </CardFooter>
+        )}
+      </Card>
     </div>
   );
 }

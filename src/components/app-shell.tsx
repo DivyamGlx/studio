@@ -6,7 +6,10 @@ import {
   HeartPulse,
   LayoutDashboard,
   Library,
+  LogIn,
+  LogOut,
   Settings,
+  User,
   Users,
 } from 'lucide-react';
 import {
@@ -24,17 +27,22 @@ import { MainNav } from '@/components/main-nav';
 import { type NavItem } from '@/lib/types';
 import { UserNav } from './user-nav';
 import { usePathname } from 'next/navigation';
+import { useAuth } from '@/hooks/use-auth';
+import Link from 'next/link';
+import { Button } from './ui/button';
 
 const mainNavItems: NavItem[] = [
   {
     title: 'Dashboard',
     href: '/',
     icon: LayoutDashboard,
+    protected: true,
   },
   {
     title: 'AI Chatbot',
     href: '/chatbot',
     icon: Bot,
+    protected: true,
   },
   {
     title: 'Resources',
@@ -50,6 +58,7 @@ const mainNavItems: NavItem[] = [
     title: 'Community Forum',
     href: '/forum',
     icon: Users,
+    protected: true,
   },
   {
     title: 'AR Therapy',
@@ -63,17 +72,27 @@ const adminNavItems: NavItem[] = [
     title: 'Admin Dashboard',
     href: '/admin/dashboard',
     icon: HeartPulse,
+    protected: true,
   },
 ]
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const { user, loading } = useAuth();
   
   const getPageTitle = () => {
-    const allItems = [...mainNavItems, ...adminNavItems];
-    const item = allItems.find(item => item.href === pathname);
-    return item ? item.title : 'Dashboard';
+    const allItems = [...mainNavItems, ...adminNavItems, {title: 'Profile', href: '/profile', icon: User}];
+    const item = allItems.find(item => pathname.startsWith(item.href) && item.href !== '/');
+    if(pathname === '/') return 'Dashboard';
+    if(item) return item.title;
+    if(pathname === '/login') return 'Login';
+    if(pathname === '/register') return 'Register';
+    return 'MindCare';
   }
+
+  const visibleNavItems = mainNavItems.filter(item => !item.protected || user);
+  const visibleAdminItems = adminNavItems.filter(item => !item.protected || user);
+
 
   return (
     <SidebarProvider>
@@ -82,12 +101,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Icons.Logo />
         </SidebarHeader>
         <SidebarContent>
-          <MainNav items={mainNavItems} />
-          <SidebarSeparator className="my-4"/>
-          <MainNav items={adminNavItems} />
+          <MainNav items={visibleNavItems} />
+          {user && (
+            <>
+              <SidebarSeparator className="my-4"/>
+              <MainNav items={visibleAdminItems} />
+            </>
+          )}
         </SidebarContent>
         <SidebarFooter>
-          <MainNav items={[{ title: 'Settings', href: '#', icon: Settings }]} />
+          {user && <MainNav items={[{ title: 'Settings', href: '/profile', icon: Settings, protected: true }]} />}
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
@@ -96,7 +119,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <SidebarTrigger className="md:hidden" />
             <h1 className="font-headline text-xl font-semibold">{getPageTitle()}</h1>
           </div>
-          <UserNav />
+          {loading ? null : user ? <UserNav /> : (
+            <Button asChild>
+                <Link href="/login"><LogIn className="mr-2"/> Login</Link>
+            </Button>
+          )}
         </header>
         <main className="flex-1 overflow-y-auto">{children}</main>
       </SidebarInset>

@@ -7,6 +7,8 @@ export const counselors: Counselor[] = [
     specialty: 'Cognitive Behavioral Therapy',
     imageUrl: 'https://picsum.photos/seed/counselor1/400/400',
     imageHint: 'doctor professional',
+    bio: 'Dr. Carter has over 10 years of experience helping clients with anxiety, depression, and stress management through evidence-based CBT techniques.',
+    languages: ['English', 'Hindi'],
   },
   {
     id: '2',
@@ -14,6 +16,8 @@ export const counselors: Counselor[] = [
     specialty: 'Mindfulness & Stress Reduction',
     imageUrl: 'https://picsum.photos/seed/counselor2/400/400',
     imageHint: 'therapist professional',
+    bio: 'Dr. Adams is a certified mindfulness coach who specializes in techniques to reduce stress and increase focus. He believes in a holistic approach to mental wellness.',
+    languages: ['English'],
   },
 ];
 
@@ -29,6 +33,7 @@ export const resources: Resource[] = [
     duration: '15 min',
     isPremium: false,
     points: 10,
+    contentUrl: 'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
   },
   {
     id: '2',
@@ -41,6 +46,7 @@ export const resources: Resource[] = [
     duration: '5 min',
     isPremium: false,
     points: 10,
+    contentUrl: 'https://storage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4', // Placeholder
   },
   {
     id: '3',
@@ -52,6 +58,7 @@ export const resources: Resource[] = [
     imageHint: 'journal writing',
     isPremium: false,
     points: 20,
+    contentUrl: '#',
   },
   {
     id: '4',
@@ -64,6 +71,30 @@ export const resources: Resource[] = [
     isPremium: true,
     points: 100,
   },
+  {
+    id: '5',
+    title: 'Deep Sleep Meditation (Hindi)',
+    type: 'audio',
+    language: 'Hindi',
+    description: 'A guided meditation in Hindi to help you achieve deep and restful sleep.',
+    imageUrl: 'https://picsum.photos/seed/audio2/600/400',
+    imageHint: 'night sky',
+    duration: '20 min',
+    isPremium: true,
+    points: 50,
+  },
+  {
+    id: '6',
+    title: 'Understanding Depression',
+    type: 'video',
+    language: 'English',
+    description: 'An animated video explaining the symptoms and science of depression.',
+    imageUrl: 'https://picsum.photos/seed/video2/600/400',
+    imageHint: 'rainy window',
+    duration: '10 min',
+    isPremium: false,
+    points: 15,
+  }
 ];
 
 export const forumPosts: ForumPost[] = [

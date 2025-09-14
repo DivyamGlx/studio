@@ -7,6 +7,7 @@ export type NavItem = {
   color?: string;
   isChidren?: boolean;
   children?: NavItem[];
+  protected?: boolean;
 };
 
 export type Counselor = {
@@ -15,6 +16,8 @@ export type Counselor = {
   specialty: string;
   imageUrl: string;
   imageHint: string;
+  bio: string;
+  languages: string[];
 };
 
 export type Resource = {
@@ -28,6 +31,7 @@ export type Resource = {
   duration?: string; // e.g., "15 min"
   isPremium: boolean;
   points: number;
+  contentUrl?: string; // for offline download
 };
 
 export type ForumPost = {

@@ -1,3 +1,4 @@
+'use client';
 import {
   Card,
   CardContent,
@@ -9,7 +10,6 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { Separator } from '@/components/ui/separator';
 import {
   Bot,
   Calendar,
@@ -24,6 +24,9 @@ import {
 import Link from 'next/link';
 import { QuickLinkCard } from '@/components/dashboard/quick-link-card';
 import { MoodCheckCard } from '@/components/dashboard/mood-check-card';
+import { useAuth } from '@/hooks/use-auth';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 
 const quests = [
   {
@@ -42,7 +45,7 @@ const quests = [
   },
   {
     title: 'Mindful Moment',
-    description: 'Complete an AR therapy session.',
+    description: 'Complete a breathing exercise.',
     points: 30,
     icon: <Camera className="size-5 text-primary" />,
     completed: false,
@@ -50,11 +53,24 @@ const quests = [
 ];
 
 export default function DashboardPage() {
+  const { user, loading } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!loading && !user) {
+      router.push('/login');
+    }
+  }, [user, loading, router]);
+  
+  if (loading || !user) {
+    return <div className="flex h-full items-center justify-center">Loading...</div>;
+  }
+
   return (
     <div className="flex flex-col gap-8 p-4 sm:p-6 md:p-8">
       <header>
         <h1 className="font-headline text-3xl font-semibold text-foreground">
-          Welcome back, Alex
+          Welcome back, {user.displayName || 'Alex'}
         </h1>
         <p className="text-muted-foreground">
           Here&apos;s your personalized wellness dashboard.
@@ -98,7 +114,7 @@ export default function DashboardPage() {
                 </div>
               </CardContent>
               <CardFooter>
-                <Link href="#" className="text-sm text-primary hover:underline">
+                <Link href="/profile" className="text-sm text-primary hover:underline">
                   View all achievements
                 </Link>
               </CardFooter>
@@ -165,7 +181,7 @@ export default function DashboardPage() {
             <QuickLinkCard
               href="/ar-therapy"
               icon={<Camera />}
-              title="AR Therapy"
+              title="Breathing"
             />
             <QuickLinkCard
               href="/admin/dashboard"

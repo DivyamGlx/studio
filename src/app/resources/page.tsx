@@ -1,3 +1,5 @@
+'use client';
+import { useState } from 'react';
 import {
   Card,
   CardContent,
@@ -16,8 +18,16 @@ import {
 } from '@/components/ui/tabs';
 import { resources } from '@/lib/data';
 import type { Resource } from '@/lib/types';
-import { Headphones, Library, Lock, Video } from 'lucide-react';
+import { Headphones, Library, Lock, Video, Download, Languages } from 'lucide-react';
 import Image from 'next/image';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Input } from '@/components/ui/input';
 
 function ResourceCard({ resource }: { resource: Resource }) {
   const Icon =
@@ -26,6 +36,17 @@ function ResourceCard({ resource }: { resource: Resource }) {
       : resource.type === 'audio'
       ? Headphones
       : Library;
+
+  const handleDownload = () => {
+    if(resource.contentUrl) {
+        const link = document.createElement('a');
+        link.href = resource.contentUrl;
+        link.download = resource.title;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+  }
 
   return (
     <Card className="flex h-full flex-col overflow-hidden transition-shadow hover:shadow-lg">
@@ -70,7 +91,7 @@ function ResourceCard({ resource }: { resource: Resource }) {
       <CardContent className="flex-1">
         <p className="text-sm text-muted-foreground">{resource.description}</p>
       </CardContent>
-      <CardFooter>
+      <CardFooter className="gap-2">
         <Button
           className="w-full"
           disabled={resource.isPremium}
@@ -78,19 +99,29 @@ function ResourceCard({ resource }: { resource: Resource }) {
         >
           {resource.isPremium ? 'Unlock with Points' : 'Access Now'}
         </Button>
+        {resource.contentUrl && !resource.isPremium && (
+            <Button variant="outline" size="icon" onClick={handleDownload} title="Download">
+                <Download className="size-4"/>
+            </Button>
+        )}
       </CardFooter>
     </Card>
   );
 }
 
 export default function ResourcesPage() {
+  const [activeTab, setActiveTab] = useState('All');
+  const [languageFilter, setLanguageFilter] = useState('All');
+  const [searchTerm, setSearchTerm] = useState('');
+
   const allTypes = ['All', 'Videos', 'Audios', 'Guides'];
-  const filteredResources = (type: string) => {
-    if (type.toLowerCase() === 'all') return resources;
-    return resources.filter(
-      (r) => r.type.toLowerCase() === type.slice(0, -1).toLowerCase()
-    );
-  };
+  
+  const filteredResources = resources.filter(resource => {
+    const typeMatch = activeTab === 'All' || resource.type.toLowerCase() === activeTab.slice(0,-1).toLowerCase();
+    const langMatch = languageFilter === 'All' || resource.language === languageFilter;
+    const searchMatch = searchTerm === '' || resource.title.toLowerCase().includes(searchTerm.toLowerCase()) || resource.description.toLowerCase().includes(searchTerm.toLowerCase());
+    return typeMatch && langMatch && searchMatch;
+  });
 
   return (
     <div className="p-4 sm:p-6 md:p-8">
@@ -102,23 +133,46 @@ export default function ResourcesPage() {
           Explore our collection of materials to support your journey.
         </p>
       </header>
-      <Tabs defaultValue="All" className="w-full">
-        <TabsList className="mb-6 grid w-full grid-cols-4">
+
+      <div className="flex flex-col sm:flex-row gap-4 mb-6">
+        <Input 
+            placeholder="Search resources..."
+            className="flex-1"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+        />
+        <div className="flex items-center gap-2">
+            <Languages className="text-muted-foreground"/>
+            <Select value={languageFilter} onValueChange={setLanguageFilter}>
+                <SelectTrigger className="w-full sm:w-[180px]">
+                    <SelectValue placeholder="Filter by language" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="All">All Languages</SelectItem>
+                    <SelectItem value="English">English</SelectItem>
+                    <SelectItem value="Hindi">Hindi</SelectItem>
+                </SelectContent>
+            </Select>
+        </div>
+      </div>
+
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <TabsList className="mb-6 grid w-full grid-cols-2 sm:grid-cols-4">
           {allTypes.map((type) => (
             <TabsTrigger key={type} value={type}>
               {type}
             </TabsTrigger>
           ))}
         </TabsList>
-        {allTypes.map((type) => (
-          <TabsContent key={type} value={type}>
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {filteredResources(type).map((resource) => (
-                <ResourceCard key={resource.id} resource={resource} />
-              ))}
-            </div>
-          </TabsContent>
-        ))}
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {filteredResources.length > 0 ? (
+            filteredResources.map((resource) => (
+              <ResourceCard key={resource.id} resource={resource} />
+            ))
+          ) : (
+            <p className="col-span-full text-center text-muted-foreground">No resources found.</p>
+          )}
+        </div>
       </Tabs>
     </div>
   );
