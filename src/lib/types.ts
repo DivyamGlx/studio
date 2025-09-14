@@ -53,6 +53,7 @@ export type ARExercise = {
   title: string;
   description: string;
   imageUrl: string;
+  videoUrl: string;
   imageHint: string;
   duration: string;
   isPremium: boolean;

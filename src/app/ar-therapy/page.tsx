@@ -7,8 +7,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Lock, PlayCircle } from 'lucide-react';
-import Image from 'next/image';
+import { Lock } from 'lucide-react';
 import { arExercises } from '@/lib/data';
 
 export default function ARTherapyPage() {
@@ -31,19 +30,31 @@ export default function ARTherapyPage() {
             className="overflow-hidden transition-shadow hover:shadow-lg"
           >
             <div className="relative">
-              <Image
-                src={exercise.imageUrl}
-                alt={exercise.title}
-                width={600}
-                height={400}
-                className="aspect-video w-full object-cover"
-                data-ai-hint={exercise.imageHint}
-              />
-              {exercise.isPremium && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60 text-white">
-                  <Lock className="size-8" />
-                  <span className="mt-2 font-bold">Unlock with {exercise.points} points</span>
-                </div>
+              {exercise.isPremium ? (
+                <>
+                  <video
+                    poster={exercise.imageUrl}
+                    className="aspect-video w-full object-cover"
+                  >
+                    <source src={exercise.videoUrl} type="video/mp4" />
+                  </video>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60 text-white">
+                    <Lock className="size-8" />
+                    <span className="mt-2 font-bold">
+                      Unlock with {exercise.points} points
+                    </span>
+                  </div>
+                </>
+              ) : (
+                <video
+                  controls
+                  poster={exercise.imageUrl}
+                  className="aspect-video w-full object-cover"
+                  data-ai-hint={exercise.imageHint}
+                >
+                  <source src={exercise.videoUrl} type="video/doc" />
+                  Your browser does not support the video tag.
+                </video>
               )}
             </div>
             <CardHeader>
@@ -55,12 +66,13 @@ export default function ARTherapyPage() {
                 Duration: {exercise.duration}
               </p>
             </CardContent>
-            <CardFooter>
-              <Button className="w-full" disabled={exercise.isPremium}>
-                <PlayCircle className="mr-2 h-4 w-4" />
-                Start Session
-              </Button>
-            </CardFooter>
+            {exercise.isPremium && (
+              <CardFooter>
+                <Button className="w-full" disabled={exercise.isPremium}>
+                  Unlock with {exercise.points} points
+                </Button>
+              </CardFooter>
+            )}
           </Card>
         ))}
       </div>
