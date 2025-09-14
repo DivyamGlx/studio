@@ -104,7 +104,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
 
   return (
-    <SidebarProvider>
+    <SidebarProvider defaultOpen={false}>
       <Sidebar variant='sidebar' collapsible='icon'>
         <SidebarHeader>
           <Icons.Logo />
