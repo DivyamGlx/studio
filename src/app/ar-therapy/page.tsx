@@ -1,3 +1,6 @@
+
+'use client';
+
 import {
   Card,
   CardContent,
@@ -7,10 +10,26 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Lock } from 'lucide-react';
+import { Lock, PlayCircle } from 'lucide-react';
 import { arExercises } from '@/lib/data';
+import { useRef, useState } from 'react';
 
 export default function ARTherapyPage() {
+  const [playingVideo, setPlayingVideo] = useState<string | null>(null);
+  const videoRefs = useRef<{[key: string]: HTMLVideoElement | null}>({});
+
+  const handleStartSession = (exerciseId: string) => {
+    if (playingVideo && videoRefs.current[playingVideo]) {
+      videoRefs.current[playingVideo]?.pause();
+    }
+
+    setPlayingVideo(exerciseId);
+    const video = videoRefs.current[exerciseId];
+    if (video) {
+      video.play();
+    }
+  };
+
   return (
     <div className="p-4 sm:p-6 md:p-8">
       <header className="mb-8 text-center">
@@ -29,32 +48,40 @@ export default function ARTherapyPage() {
             key={exercise.id}
             className="overflow-hidden transition-shadow hover:shadow-lg"
           >
-            <div className="relative">
-              {exercise.isPremium ? (
-                <>
-                  <video
-                    poster={exercise.imageUrl}
-                    className="aspect-video w-full object-cover"
-                  >
-                    <source src={exercise.videoUrl} type="video/mp4" />
-                  </video>
-                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60 text-white">
-                    <Lock className="size-8" />
-                    <span className="mt-2 font-bold">
-                      Unlock with {exercise.points} points
-                    </span>
-                  </div>
-                </>
-              ) : (
-                <video
-                  controls
-                  poster={exercise.imageUrl}
-                  className="aspect-video w-full object-cover"
-                  data-ai-hint={exercise.imageHint}
-                >
-                  <source src={exercise.videoUrl} type="video/doc" />
-                  Your browser does not support the video tag.
-                </video>
+            <div className="relative aspect-video w-full bg-black">
+              <video
+                ref={el => videoRefs.current[exercise.id] = el}
+                poster={exercise.imageUrl}
+                className="aspect-video w-full object-cover"
+                data-ai-hint={exercise.imageHint}
+                playsInline
+                onEnded={() => setPlayingVideo(null)}
+              >
+                <source src={exercise.videoUrl} type="video/mp4" />
+                Your browser does not support the video tag.
+              </video>
+              
+              {playingVideo !== exercise.id && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60 text-white">
+                  {exercise.isPremium ? (
+                    <>
+                      <Lock className="size-8" />
+                      <span className="mt-2 font-bold">
+                        Unlock with {exercise.points} points
+                      </span>
+                    </>
+                  ) : (
+                    <Button 
+                      variant="ghost" 
+                      size="lg" 
+                      className="text-white hover:bg-white/10 hover:text-white"
+                      onClick={() => handleStartSession(exercise.id)}
+                    >
+                      <PlayCircle className="mr-2 size-6" />
+                      Start Session
+                    </Button>
+                  )}
+                </div>
               )}
             </div>
             <CardHeader>
@@ -68,7 +95,7 @@ export default function ARTherapyPage() {
             </CardContent>
             {exercise.isPremium && (
               <CardFooter>
-                <Button className="w-full" disabled={exercise.isPremium}>
+                <Button className="w-full" disabled>
                   Unlock with {exercise.points} points
                 </Button>
               </CardFooter>
