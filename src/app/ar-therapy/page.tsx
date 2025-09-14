@@ -326,7 +326,7 @@ export default function ARTherapyPage() {
                                   <AlertTitle>Camera Access Required</AlertTitle>
                                   <AlertDescription>
                                       Please allow camera access in your browser settings to use AR features.
-                                  </Aler-tDescription>
+                                  </AlertDescription>
                               </Alert>
                           </div>
                       )}
