@@ -7,7 +7,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import {
@@ -63,7 +62,7 @@ export default function DashboardPage() {
   }, [user, loading, router]);
   
   if (loading || !user) {
-    return <div className="flex h-full items-center justify-center">Loading...</div>;
+    return <div className="flex h-screen items-center justify-center">Loading...</div>;
   }
 
   return (
@@ -181,7 +180,7 @@ export default function DashboardPage() {
             <QuickLinkCard
               href="/ar-therapy"
               icon={<Wind />}
-              title="Breathing"
+              title="AR & Breathing"
             />
             <QuickLinkCard
               href="/admin/dashboard"
