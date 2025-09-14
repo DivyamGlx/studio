@@ -99,12 +99,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return 'MindCare';
   }
 
-  const visibleNavItems = mainNavItems.filter(item => !item.protected || user);
-  const visibleAdminItems = adminNavItems.filter(item => !item.protected || user);
+  const visibleNavItems = mainNavItems.filter(item => !item.protected || !!user);
+  const visibleAdminItems = adminNavItems.filter(item => !item.protected || !!user);
 
 
   return (
-    <SidebarProvider defaultOpen={true}>
+    <SidebarProvider>
       <Sidebar variant='sidebar' collapsible='icon'>
         <SidebarHeader>
           <Icons.Logo />
