@@ -185,41 +185,17 @@ function BreathingExercisePlayer() {
 
 function ARExerciseCard({ exercise }: { exercise: ARExercise }) {
   const [isPlaying, setIsPlaying] = useState(false);
-  const [isMuted, setIsMuted] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [showControls, setShowControls] = useState(false);
 
-  const handlePlayPause = () => {
+  const handlePlay = () => {
     if (videoRef.current) {
-      if (videoRef.current.paused) {
-        videoRef.current.play();
         setIsPlaying(true);
-      } else {
-        videoRef.current.pause();
-        setIsPlaying(false);
-      }
-    }
-  };
-
-  const handleMute = () => {
-    if (videoRef.current) {
-      videoRef.current.muted = !videoRef.current.muted;
-      setIsMuted(videoRef.current.muted);
-    }
-  };
-
-  const handleFullscreen = () => {
-    if (videoRef.current && videoRef.current.requestFullscreen) {
-      videoRef.current.requestFullscreen();
+        videoRef.current.play();
     }
   };
   
   return (
-      <Card 
-        className="overflow-hidden"
-        onMouseEnter={() => setShowControls(true)}
-        onMouseLeave={() => setShowControls(false)}
-      >
+      <Card className="overflow-hidden">
           <div className="relative aspect-video">
               <Image
                   src={exercise.imageUrl}
@@ -230,24 +206,11 @@ function ARExerciseCard({ exercise }: { exercise: ARExercise }) {
               />
               <video 
                   ref={videoRef} 
-                  className="absolute inset-0 w-full h-full"
-                  src={exercise.videoUrl} 
-                  onPlay={() => setIsPlaying(true)}
-                  onPause={() => setIsPlaying(false)}
+                  className={cn("absolute inset-0 w-full h-full", isPlaying ? "z-10" : "-z-10")}
+                  src={exercise.videoUrl}
+                  onEnded={() => setIsPlaying(false)}
+                  controls={isPlaying}
               />
-              {showControls && isPlaying && (
-                  <div className="absolute bottom-2 right-2 flex items-center gap-2">
-                      <Button size="icon" variant="ghost" onClick={handlePlayPause}>
-                          {isPlaying ? <Pause className="text-white"/> : <Play className="text-white"/>}
-                      </Button>
-                      <Button size="icon" variant="ghost" onClick={handleMute}>
-                          {isMuted ? <VolumeX className="text-white"/> : <Volume2 className="text-white"/>}
-                      </Button>
-                      <Button size="icon" variant="ghost" onClick={handleFullscreen}>
-                          <Fullscreen className="text-white"/>
-                      </Button>
-                  </div>
-              )}
           </div>
           <CardHeader>
               <CardTitle>{exercise.title}</CardTitle>
@@ -258,7 +221,7 @@ function ARExerciseCard({ exercise }: { exercise: ARExercise }) {
           </CardContent>
           <CardFooter>
             {!isPlaying && (
-              <Button onClick={handlePlayPause} className="w-full">
+              <Button onClick={handlePlay} className="w-full">
                   <Play className="mr-2" /> Start Session
               </Button>
             )}
@@ -363,7 +326,7 @@ export default function ARTherapyPage() {
                                   <AlertTitle>Camera Access Required</AlertTitle>
                                   <AlertDescription>
                                       Please allow camera access in your browser settings to use AR features.
-                                  </AlertDescription>
+                                  </Aler-tDescription>
                               </Alert>
                           </div>
                       )}
