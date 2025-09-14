@@ -10,25 +10,52 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Lock, PlayCircle } from 'lucide-react';
+import { Lock, Play, Pause, Maximize, Volume2, VolumeX } from 'lucide-react';
 import { arExercises } from '@/lib/data';
 import { useRef, useState } from 'react';
 
 export default function ARTherapyPage() {
   const [playingVideo, setPlayingVideo] = useState<string | null>(null);
-  const videoRefs = useRef<{[key: string]: HTMLVideoElement | null}>({});
+  const [isMuted, setIsMuted] = useState(false);
+  const videoRefs = useRef<{ [key: string]: HTMLVideoElement | null }>({});
 
-  const handleStartSession = (exerciseId: string) => {
-    if (playingVideo && videoRefs.current[playingVideo]) {
-      videoRefs.current[playingVideo]?.pause();
-    }
-
-    setPlayingVideo(exerciseId);
+  const handlePlayPause = (exerciseId: string) => {
     const video = videoRefs.current[exerciseId];
     if (video) {
-      video.play();
+      if (playingVideo === exerciseId) {
+        video.pause();
+        setPlayingVideo(null);
+      } else {
+        // Pause currently playing video if any
+        if (playingVideo && videoRefs.current[playingVideo]) {
+          videoRefs.current[playingVideo]?.pause();
+        }
+        video.play();
+        setPlayingVideo(exerciseId);
+      }
     }
   };
+  
+  const handleStartSession = (exerciseId: string) => {
+    handlePlayPause(exerciseId);
+  }
+
+  const handleMuteToggle = (exerciseId: string) => {
+    const video = videoRefs.current[exerciseId];
+    if (video) {
+      video.muted = !video.muted;
+      setIsMuted(video.muted);
+    }
+  };
+
+  const handleFullscreen = (exerciseId: string) => {
+    const video = videoRefs.current[exerciseId];
+    if (video && video.requestFullscreen) {
+      video.requestFullscreen();
+    }
+  };
+
+  const isPlaying = (id: string) => playingVideo === id;
 
   return (
     <div className="p-4 sm:p-6 md:p-8">
@@ -48,20 +75,21 @@ export default function ARTherapyPage() {
             key={exercise.id}
             className="overflow-hidden transition-shadow hover:shadow-lg"
           >
-            <div className="relative aspect-video w-full bg-black">
+            <div className="relative aspect-video w-full bg-black group">
               <video
-                ref={el => videoRefs.current[exercise.id] = el}
+                ref={(el) => (videoRefs.current[exercise.id] = el)}
                 poster={exercise.imageUrl}
                 className="aspect-video w-full object-cover"
                 data-ai-hint={exercise.imageHint}
                 playsInline
                 onEnded={() => setPlayingVideo(null)}
+                muted={isMuted}
               >
                 <source src={exercise.videoUrl} type="video/mp4" />
                 Your browser does not support the video tag.
               </video>
               
-              {playingVideo !== exercise.id && (
+              {!isPlaying(exercise.id) && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60 text-white">
                   {exercise.isPremium ? (
                     <>
@@ -77,12 +105,28 @@ export default function ARTherapyPage() {
                       className="text-white hover:bg-white/10 hover:text-white"
                       onClick={() => handleStartSession(exercise.id)}
                     >
-                      <PlayCircle className="mr-2 size-6" />
+                      <Play className="mr-2 size-6" />
                       Start Session
                     </Button>
                   )}
                 </div>
               )}
+
+              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/50 to-transparent p-2 opacity-0 transition-opacity group-hover:opacity-100">
+                <div className="flex items-center justify-between text-white">
+                  <Button variant="ghost" size="icon" className="text-white hover:bg-white/10 hover:text-white" onClick={() => handlePlayPause(exercise.id)}>
+                    {isPlaying(exercise.id) ? <Pause className="size-5" /> : <Play className="size-5" />}
+                  </Button>
+                  <div className="flex items-center gap-2">
+                    <Button variant="ghost" size="icon" className="text-white hover:bg-white/10 hover:text-white" onClick={() => handleMuteToggle(exercise.id)}>
+                      {isMuted ? <VolumeX className="size-5" /> : <Volume2 className="size-5" />}
+                    </Button>
+                    <Button variant="ghost" size="icon" className="text-white hover:bg-white/10 hover:text-white" onClick={() => handleFullscreen(exercise.id)}>
+                      <Maximize className="size-5" />
+                    </Button>
+                  </div>
+                </div>
+              </div>
             </div>
             <CardHeader>
               <CardTitle className="font-headline">{exercise.title}</CardTitle>
