@@ -104,7 +104,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
 
   return (
-    <SidebarProvider defaultOpen={false}>
+    <SidebarProvider defaultOpen={true}>
       <Sidebar variant='sidebar' collapsible='icon'>
         <SidebarHeader>
           <Icons.Logo />
@@ -121,7 +121,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <SidebarFooter>
             {user && <MainNav items={[{ title: 'Settings', href: '/profile', icon: Settings, protected: true }]} />}
             <div className="p-2">
-                 <Button className="w-full justify-center bg-destructive/10 text-destructive hover:bg-destructive/20" asChild>
+                 <Button className="w-full justify-start bg-destructive/10 text-destructive hover:bg-destructive/20" asChild>
                     <Link href="#">
                         <AlertTriangle/>
                         <span>Get Help Now</span>
@@ -133,7 +133,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <SidebarInset>
         <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-background/80 px-4 backdrop-blur-sm sm:px-6">
           <div className="flex items-center gap-2">
-            <SidebarTrigger className="md:hidden" />
+            <SidebarTrigger />
             <h1 className="font-headline text-xl font-semibold">{getPageTitle()}</h1>
           </div>
           {loading ? null : user ? <UserNav /> : (

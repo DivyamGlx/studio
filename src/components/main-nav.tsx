@@ -19,7 +19,7 @@ export function MainNav({ items }: MainNavProps) {
   const pathname = usePathname();
 
   return (
-    <nav className="flex flex-col gap-4">
+    <nav className="flex flex-col gap-1 p-2">
       {items.length ? (
         <SidebarMenu>
           {items.map(
