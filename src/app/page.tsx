@@ -1,3 +1,5 @@
+
+'use client';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -6,149 +8,176 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { ArrowRight, Check, Star } from 'lucide-react';
+import {
+  Activity,
+  Award,
+  BookOpen,
+  Bot,
+  HeartPulse,
+  ShieldAlert,
+  Users,
+} from 'lucide-react';
 import Link from 'next/link';
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+  CartesianGrid,
+} from 'recharts';
+import { Badge } from '@/components/ui/badge';
+import { Progress } from '@/components/ui/progress';
 
-const features = [
-  '24/7 AI-powered chatbot',
-  'Personalized wellness plans',
-  'Guided meditation library',
-  'Anonymous peer support',
+const activityData = [
+  { date: 'Mon', points: 20 },
+  { date: 'Tue', points: 35 },
+  { date: 'Wed', points: 30 },
+  { date: 'Thu', points: 50 },
+  { date: 'Fri', points: 45 },
+  { date: 'Sat', points: 60 },
+  { date: 'Sun', points: 75 },
 ];
 
 export default function HomePage() {
   return (
-    <div className="flex flex-col min-h-[calc(100vh-3.5rem)]">
-      <main className="flex-1">
-        <section className="w-full py-12 md:py-24 lg:py-32 xl:py-48">
-          <div className="container px-4 md:px-6">
-            <div className="grid gap-6 lg:grid-cols-[1fr_400px] lg:gap-12 xl:grid-cols-[1fr_600px]">
-              <div className="flex flex-col justify-center space-y-4">
-                <div className="space-y-2">
-                  <h1 className="font-headline text-3xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none">
-                    Your Mental Wellness Companion
-                  </h1>
-                  <p className="max-w-[600px] text-muted-foreground md:text-xl">
-                    MindCare offers a safe and supportive space to improve your
-                    mental well-being. Anonymous, accessible, and always available.
-                  </p>
-                </div>
-                <div className="flex flex-col gap-2 min-[400px]:flex-row">
-                  <Button asChild size="lg">
-                    <Link href="/register">
-                      Get Started <ArrowRight className="ml-2" />
-                    </Link>
-                  </Button>
-                  <Button asChild variant="outline" size="lg">
-                    <Link href="/chatbot">Try the AI Chatbot</Link>
-                  </Button>
-                </div>
-              </div>
-              <img
-                src="https://picsum.photos/seed/hero/600/400"
-                width="600"
-                height="400"
-                alt="Hero"
-                className="mx-auto aspect-video overflow-hidden rounded-xl object-cover sm:w-full lg:order-last lg:aspect-square"
-                data-ai-hint="calm abstract"
-              />
+    <div className="flex flex-col min-h-[calc(100vh-3.5rem)] bg-secondary/50">
+      <main className="flex-1 p-4 sm:p-6 md:p-8 space-y-8">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div>
+                <h1 className="font-headline text-3xl font-bold tracking-tight">
+                    Welcome Back, Alex!
+                </h1>
+                <p className="text-muted-foreground">Here’s a snapshot of your wellness journey.</p>
             </div>
-          </div>
-        </section>
+            <Button size="lg" className="bg-red-600 hover:bg-red-700 text-white">
+                <ShieldAlert className="mr-2" /> SOS - Get Help Now
+            </Button>
+        </div>
 
-        <section className="w-full py-12 md:py-24 lg:py-32 bg-secondary">
-          <div className="container px-4 md:px-6">
-            <div className="flex flex-col items-center justify-center space-y-4 text-center">
-              <div className="space-y-2">
-                <div className="inline-block rounded-lg bg-muted px-3 py-1 text-sm">
-                  Key Features
+        {/* Gamification and Biometrics Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Main Gamification Card */}
+          <Card className="lg:col-span-2">
+            <CardHeader>
+              <CardTitle className="font-headline text-xl">Your Progress</CardTitle>
+              <CardDescription>
+                You are on a 5-day streak! Keep it up.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-lg bg-primary/10 p-4">
+                <div className="space-y-1">
+                  <p className="text-sm font-medium text-primary">Total Points</p>
+                  <p className="text-4xl font-bold text-primary">1,250</p>
                 </div>
-                <h2 className="font-headline text-3xl font-bold tracking-tighter sm:text-5xl">
-                  A Holistic Approach to Mental Health
-                </h2>
-                <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                  We provide a comprehensive suite of tools designed to support you on your journey to wellness.
-                </p>
+                <div className="text-right">
+                    <p className="text-sm font-medium">Level 5</p>
+                    <Progress value={60} className="w-40 my-1" />
+                    <p className="text-xs text-muted-foreground">300 points to Level 6</p>
+                </div>
               </div>
-            </div>
-            <div className="mx-auto grid max-w-5xl items-start gap-8 sm:grid-cols-2 md:gap-12 lg:max-w-none lg:grid-cols-3">
-              <div className="grid gap-1">
-                <h3 className="font-headline text-lg font-bold">Personalized AI Support</h3>
-                <p className="text-sm text-muted-foreground">
-                  Our AI chatbot offers guidance, coping strategies, and a listening ear whenever you need it.
-                </p>
-              </div>
-              <div className="grid gap-1">
-                <h3 className="font-headline text-lg font-bold">Resource Library</h3>
-                <p className="text-sm text-muted-foreground">
-                  Access a curated collection of articles, videos, and exercises on various mental health topics.
-                </p>
-              </div>
-              <div className="grid gap-1">
-                <h3 className="font-headline text-lg font-bold">Anonymous Community</h3>
-                <p className="text-sm text-muted-foreground">
-                  Connect with peers in our safe and anonymous forum to share experiences and find support.
-                </p>
-              </div>
-               <div className="grid gap-1">
-                <h3 className="font-headline text-lg font-bold">Professional Booking</h3>
-                <p className="text-sm text-muted-foreground">
-                  Schedule confidential sessions with certified counselors anonymously.
-                </p>
-              </div>
-               <div className="grid gap-1">
-                <h3 className="font-headline text-lg font-bold">Gamified Journey</h3>
-                <p className="text-sm text-muted-foreground">
-                  Earn points and badges for engaging in self-care activities, making wellness a rewarding habit.
-                </p>
-              </div>
-               <div className="grid gap-1">
-                <h3 className="font-headline text-lg font-bold">AR & Breathing</h3>
-                <p className="text-sm text-muted-foreground">
-                  Use our immersive augmented reality and guided breathing exercises to find calm.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
 
-        <section className="w-full py-12 md:py-24 lg:py-32">
-          <div className="container grid items-center justify-center gap-4 px-4 text-center md:px-6">
-            <div className="space-y-3">
-              <h2 className="font-headline text-3xl font-bold tracking-tighter md:text-4xl/tight">
-                Ready to Start Your Journey?
-              </h2>
-              <p className="mx-auto max-w-[600px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                Create a free, anonymous account to access all of our features and begin your path to mental wellness.
-              </p>
-            </div>
-            <div className="mx-auto w-full max-w-sm space-y-2">
-               <Button asChild size="lg" className="w-full">
-                <Link href="/register">
-                  Sign Up for Free
+              <div>
+                <h3 className="font-semibold mb-2">Your Badges</h3>
+                <div className="flex gap-4">
+                  <Badge variant="default" className="text-base py-1 px-3 bg-amber-500 hover:bg-amber-600"><Award className="mr-2"/>Mindful Master</Badge>
+                  <Badge variant="secondary" className="text-base py-1 px-3"><Bot className="mr-2"/>Chatterbox</Badge>
+                  <Badge variant="secondary" className="text-base py-1 px-3"><Users className="mr-2"/>Community Star</Badge>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Biometric Sync Card */}
+          <Card className="flex flex-col">
+            <CardHeader>
+              <CardTitle className="font-headline flex items-center gap-2">
+                <HeartPulse /> Biometric Sync
+              </CardTitle>
+              <CardDescription>
+                Connect your smartwatch for deeper insights.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="flex-1 flex flex-col justify-center items-center gap-4">
+                <div className="text-center">
+                    <p className="text-sm text-muted-foreground">Heart Rate</p>
+                    <p className="text-3xl font-bold">72 <span className="text-lg font-normal">bpm</span></p>
+                </div>
+                <div className="text-center">
+                    <p className="text-sm text-muted-foreground">Sleep</p>
+                    <p className="text-3xl font-bold">7<span className="text-lg font-normal">h</span> 30<span className="text-lg font-normal">m</span></p>
+                </div>
+                <Button variant="outline" className="w-full">
+                    Sync Smartwatch
+                </Button>
+            </CardContent>
+            <CardContent>
+                <p className="text-xs text-center text-muted-foreground">Last synced: 15 mins ago</p>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Activity Chart */}
+        <Card>
+            <CardHeader>
+                <CardTitle className="font-headline text-xl">Weekly Activity</CardTitle>
+                <CardDescription>Points earned this week.</CardDescription>
+            </CardHeader>
+            <CardContent className="h-64">
+                <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={activityData}>
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                        <XAxis dataKey="date" axisLine={false} tickLine={false} />
+                        <YAxis axisLine={false} tickLine={false} width={30}/>
+                        <Tooltip
+                            contentStyle={{
+                                borderRadius: "var(--radius)",
+                                border: "1px solid hsl(var(--border))",
+                                background: "hsl(var(--background))",
+                            }}
+                        />
+                        <Line type="monotone" dataKey="points" stroke="hsl(var(--primary))" strokeWidth={3} dot={{ r: 5 }} activeDot={{ r: 8 }}/>
+                    </LineChart>
+                </ResponsiveContainer>
+            </CardContent>
+        </Card>
+
+        {/* Quick Links */}
+        <div>
+            <h2 className="text-xl font-headline font-semibold mb-4 text-center">Start a New Activity</h2>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <Link href="/chatbot">
+                    <Card className="h-full text-center hover:bg-card hover:shadow-lg transition-shadow p-4 flex flex-col items-center justify-center">
+                        <Bot className="size-8 mb-2 text-primary"/>
+                        <p className="font-semibold">AI Chat</p>
+                    </Card>
                 </Link>
-              </Button>
-              <p className="text-xs text-muted-foreground">
-                Join thousands of others on the path to a healthier mind.
-              </p>
+                <Link href="/journal">
+                    <Card className="h-full text-center hover:bg-card hover:shadow-lg transition-shadow p-4 flex flex-col items-center justify-center">
+                        <BookOpen className="size-8 mb-2 text-primary"/>
+                        <p className="font-semibold">Private Journal</p>
+                    </Card>
+                </Link>
+                 <Link href="/resources">
+                    <Card className="h-full text-center hover:bg-card hover:shadow-lg transition-shadow p-4 flex flex-col items-center justify-center">
+                        <Activity className="size-8 mb-2 text-primary"/>
+                        <p className="font-semibold">Exercises</p>
+                    </Card>
+                </Link>
+                 <Link href="/forum">
+                    <Card className="h-full text-center hover:bg-card hover:shadow-lg transition-shadow p-4 flex flex-col items-center justify-center">
+                        <Users className="size-8 mb-2 text-primary"/>
+                        <p className="font-semibold">Community</p>
+                    </Card>
+                </Link>
             </div>
-          </div>
-        </section>
+        </div>
       </main>
-
-      <footer className="flex flex-col gap-2 sm:flex-row py-6 w-full shrink-0 items-center px-4 md:px-6 border-t">
-        <p className="text-xs text-muted-foreground">
-          &copy; 2024 MindCare. All rights reserved.
-        </p>
-        <nav className="sm:ml-auto flex gap-4 sm:gap-6">
-          <Link href="#" className="text-xs hover:underline underline-offset-4" prefetch={false}>
-            Terms of Service
-          </Link>
-          <Link href="#" className="text-xs hover:underline underline-offset-4" prefetch={false}>
-            Privacy
-          </Link>
-        </nav>
-      </footer>
     </div>
   );
 }
+
+    

@@ -1,14 +1,24 @@
+
 'use client';
 import { useState, useRef, useEffect } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Send, Sparkles, User } from 'lucide-react';
+import { Phone, Send, ShieldAlert, Sparkles, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { chatbotFirstAidSupport } from '@/ai/flows/chatbot-first-aid-support';
 import { analyzeSentimentAndRecommend } from '@/ai/flows/chatbot-sentiment-analysis';
 import { useToast } from '@/hooks/use-toast';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 interface Message {
   id: string;
@@ -22,6 +32,7 @@ export function ChatLayout() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [isCrisis, setIsCrisis] = useState(false);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
@@ -30,7 +41,7 @@ export function ChatLayout() {
     setMessages([
       {
         id: 'init',
-        text: "Hello! I'm your MindCare assistant. How can I support you today? Feel free to share what's on your mind.",
+        text: "Hello! I'm your MindCare assistant. How can I support you today? \n\nIf you are in a crisis, please call a helpline immediately.",
         sender: 'ai',
       },
     ]);
@@ -80,6 +91,10 @@ export function ChatLayout() {
       };
 
       setMessages((prev) => [...prev, aiMessage]);
+
+      if (supportResponse.isCrisis) {
+        setIsCrisis(true);
+      }
       
       // Award points
       toast({
@@ -102,6 +117,30 @@ export function ChatLayout() {
 
   return (
     <div className="flex h-full flex-col">
+       <AlertDialog open={isCrisis} onOpenChange={setIsCrisis}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <ShieldAlert className="size-6 text-destructive" />
+              Crisis Alert Detected
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              It sounds like you are going through a difficult time. Please reach out for immediate help. You are not alone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="flex sm:justify-between gap-2">
+            <Button variant="outline" onClick={() => setIsCrisis(false)}>
+              Close
+            </Button>
+            <AlertDialogAction asChild className="bg-destructive hover:bg-destructive/90">
+              <a href="tel:988">
+                <Phone className="mr-2" /> Call a Helpline (988)
+              </a>
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       <ScrollArea className="flex-1 p-4" ref={scrollAreaRef}>
         <div className="space-y-6">
           {messages.map((msg) => (
@@ -183,3 +222,5 @@ export function ChatLayout() {
     </div>
   );
 }
+
+    

@@ -1,3 +1,4 @@
+
 import type { LucideIcon } from "lucide-react";
 
 export type NavItem = {
@@ -63,3 +64,13 @@ export type ARExercise = {
   isPremium: boolean;
   points: number;
 };
+
+export type JournalEntry = {
+    id: string;
+    date: string;
+    title: string;
+    content: string;
+    mood?: string;
+};
+
+    

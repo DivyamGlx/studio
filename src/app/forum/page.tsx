@@ -1,3 +1,4 @@
+
 import { forumPosts } from '@/lib/data';
 import {
   Card,
@@ -19,10 +20,10 @@ export default function ForumPage() {
       <header className="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="font-headline text-3xl font-semibold">
-            Community Forum
+            Anonymous Community Forum
           </h1>
           <p className="text-muted-foreground">
-            Connect with peers, share experiences, and find support.
+            Connect with peers, share experiences, and find support. All posts are anonymous.
           </p>
         </div>
         <Button>
@@ -38,13 +39,13 @@ export default function ForumPage() {
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-center gap-3">
                   <Avatar>
-                    <AvatarImage src={post.avatarUrl} alt={post.author} data-ai-hint={post.avatarHint}/>
+                    <AvatarImage src={post.avatarUrl} alt="Anonymous User" data-ai-hint={post.avatarHint}/>
                     <AvatarFallback>
-                      {post.author.charAt(0)}
+                      A
                     </AvatarFallback>
                   </Avatar>
                   <div>
-                    <p className="font-semibold">{post.author}</p>
+                    <p className="font-semibold">Anonymous</p>
                     <p className="text-xs text-muted-foreground">
                       {post.timestamp}
                     </p>
@@ -85,3 +86,5 @@ export default function ForumPage() {
     </div>
   );
 }
+
+    

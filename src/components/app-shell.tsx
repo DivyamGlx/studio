@@ -1,3 +1,4 @@
+
 'use client';
 import {
   Bot,
@@ -7,6 +8,9 @@ import {
   LogIn,
   Users,
   Wind,
+  BookOpen,
+  ShieldAlert,
+  Trophy,
 } from 'lucide-react';
 import {
   SidebarProvider,
@@ -27,7 +31,7 @@ import { Button } from './ui/button';
 
 const navItems: NavItem[] = [
   {
-    title: 'Home',
+    title: 'Dashboard',
     href: '/',
     icon: Home,
   },
@@ -35,6 +39,12 @@ const navItems: NavItem[] = [
     title: 'AI Chatbot',
     href: '/chatbot',
     icon: Bot,
+  },
+  {
+    title: 'Journal',
+    href: '/journal',
+    icon: BookOpen,
+    protected: true,
   },
   {
     title: 'Resources',
@@ -50,13 +60,18 @@ const navItems: NavItem[] = [
     title: 'Community Forum',
     href: '/forum',
     icon: Users,
-    protected: true,
   },
   {
     title: 'AR & Breathing',
     href: '/ar-therapy',
     icon: Wind,
   },
+  {
+    title: 'Gamification',
+    href: '/gamification',
+    icon: Trophy,
+    protected: true
+  }
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -65,6 +80,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   
   const getPageTitle = () => {
     const item = navItems.find(item => item.href === pathname);
+    // Special case for root
+    if (pathname === '/') return 'Dashboard';
     return item ? item.title : 'MindCare';
   }
 
@@ -86,19 +103,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <SidebarTrigger />
             <h1 className="font-headline text-xl font-semibold">{getPageTitle()}</h1>
           </div>
-          {loading ? null : user ? <UserNav /> : (
-            <div className='flex items-center gap-2'>
-                <Button variant="ghost" asChild>
-                    <Link href="/login"><LogIn className="mr-2"/> Login</Link>
-                </Button>
-                <Button asChild>
-                    <Link href="/register">Register</Link>
-                </Button>
-            </div>
-          )}
+          <div className="flex items-center gap-4">
+             <Button variant="destructive" size="sm" asChild>
+                <Link href="/crisis-support">
+                    <ShieldAlert className="mr-2"/> SOS
+                </Link>
+            </Button>
+            {loading ? null : user ? <UserNav /> : (
+              <div className='flex items-center gap-2'>
+                  <Button variant="ghost" asChild>
+                      <Link href="/login"><LogIn className="mr-2"/> Login</Link>
+                  </Button>
+                  <Button asChild>
+                      <Link href="/register">Register</Link>
+                  </Button>
+              </div>
+            )}
+          </div>
         </header>
         <main className="flex-1 overflow-y-auto">{children}</main>
       </SidebarInset>
     </SidebarProvider>
   );
 }
+
+    
