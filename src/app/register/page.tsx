@@ -63,7 +63,7 @@ export default function RegisterPage() {
                   <FormItem>
                     <FormLabel>Name</FormLabel>
                     <FormControl>
-                      <Input placeholder="Brahmastra" {...field} />
+                      <Input placeholder="Anonymous User" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

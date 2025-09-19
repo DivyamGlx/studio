@@ -48,7 +48,7 @@ export default function HomePage() {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
                 <h1 className="font-headline text-3xl font-bold tracking-tight">
-                    Welcome Back, Brahmastra!
+                    Welcome Back, Anonymous User!
                 </h1>
                 <p className="text-muted-foreground">Here’s a snapshot of your wellness journey.</p>
             </div>

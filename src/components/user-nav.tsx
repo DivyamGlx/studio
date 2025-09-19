@@ -40,7 +40,7 @@ export function UserNav() {
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
             <p className="font-headline text-sm font-medium leading-none">
-              {user.displayName || 'Brahmastra'}
+              {user.displayName || 'Anonymous User'}
             </p>
             <p className="text-xs leading-none text-muted-foreground">
               {user.email}
