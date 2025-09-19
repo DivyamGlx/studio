@@ -1,3 +1,4 @@
+
 'use client';
 import { Button } from '@/components/ui/button';
 import {
@@ -62,7 +63,7 @@ export default function RegisterPage() {
                   <FormItem>
                     <FormLabel>Name</FormLabel>
                     <FormControl>
-                      <Input placeholder="Alex" {...field} />
+                      <Input placeholder="Brahmastra" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
