@@ -117,7 +117,7 @@ export function ChatLayout() {
   };
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full flex-col bg-background/60 backdrop-blur-sm">
        <AlertDialog open={isCrisis} onOpenChange={setIsCrisis}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -206,7 +206,7 @@ export function ChatLayout() {
           )}
         </div>
       </ScrollArea>
-      <div className="border-t bg-background p-4">
+      <div className="border-t bg-background/0 p-4">
         <form onSubmit={handleSendMessage} className="flex items-center gap-2">
           <Input
             value={input}

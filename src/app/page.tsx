@@ -42,7 +42,7 @@ const activityData = [
 
 export default function HomePage() {
   return (
-    <div className="flex flex-col min-h-[calc(100vh-3.5rem)] bg-secondary/50">
+    <div className="flex flex-col min-h-[calc(100vh-3.5rem)]">
       <main className="flex-1 p-4 sm:p-6 md:p-8 space-y-8">
         {/* Header */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -138,7 +138,7 @@ export default function HomePage() {
                             contentStyle={{
                                 borderRadius: "var(--radius)",
                                 border: "1px solid hsl(var(--border))",
-                                background: "hsl(var(--background))",
+                                background: "hsl(var(--card))",
                             }}
                         />
                         <Line type="monotone" dataKey="points" stroke="hsl(var(--primary))" strokeWidth={3} dot={{ r: 5 }} activeDot={{ r: 8 }}/>
@@ -152,25 +152,25 @@ export default function HomePage() {
             <h2 className="text-xl font-headline font-semibold mb-4 text-center">Start a New Activity</h2>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <Link href="/chatbot" passHref>
-                    <Card className="h-full text-center hover:bg-card hover:shadow-lg transition-shadow p-4 flex flex-col items-center justify-center">
+                    <Card className="h-full text-center hover:bg-card/80 hover:shadow-lg transition-shadow p-4 flex flex-col items-center justify-center bg-card/60 backdrop-blur-sm">
                         <Bot className="size-8 mb-2 text-primary"/>
                         <p className="font-semibold">AI Chat</p>
                     </Card>
                 </Link>
                 <Link href="/journal" passHref>
-                    <Card className="h-full text-center hover:bg-card hover:shadow-lg transition-shadow p-4 flex flex-col items-center justify-center">
+                    <Card className="h-full text-center hover:bg-card/80 hover:shadow-lg transition-shadow p-4 flex flex-col items-center justify-center bg-card/60 backdrop-blur-sm">
                         <BookOpen className="size-8 mb-2 text-primary"/>
                         <p className="font-semibold">Private Journal</p>
                     </Card>
                 </Link>
                  <Link href="/ar-therapy" passHref>
-                    <Card className="h-full text-center hover:bg-card hover:shadow-lg transition-shadow p-4 flex flex-col items-center justify-center">
+                    <Card className="h-full text-center hover:bg-card/80 hover:shadow-lg transition-shadow p-4 flex flex-col items-center justify-center bg-card/60 backdrop-blur-sm">
                         <Activity className="size-8 mb-2 text-primary"/>
                         <p className="font-semibold">Exercises</p>
                     </Card>
                 </Link>
                  <Link href="/forum" passHref>
-                    <Card className="h-full text-center hover:bg-card hover:shadow-lg transition-shadow p-4 flex flex-col items-center justify-center">
+                    <Card className="h-full text-center hover:bg-card/80 hover:shadow-lg transition-shadow p-4 flex flex-col items-center justify-center bg-card/60 backdrop-blur-sm">
                         <Users className="size-8 mb-2 text-primary"/>
                         <p className="font-semibold">Community</p>
                     </Card>
