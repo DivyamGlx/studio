@@ -19,6 +19,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import Link from 'next/link';
 
 interface Message {
   id: string;
@@ -130,12 +131,12 @@ export function ChatLayout() {
           </AlertDialogHeader>
           <AlertDialogFooter className="flex sm:justify-between gap-2">
             <Button variant="outline" onClick={() => setIsCrisis(false)}>
-              Close
+              I'm Okay
             </Button>
             <AlertDialogAction asChild className="bg-destructive hover:bg-destructive/90">
-              <a href="tel:988">
-                <Phone className="mr-2" /> Call a Helpline (988)
-              </a>
+              <Link href="/crisis-support">
+                <Phone className="mr-2" /> Get Help Now
+              </Link>
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -222,5 +223,3 @@ export function ChatLayout() {
     </div>
   );
 }
-
-    

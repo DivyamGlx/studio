@@ -72,5 +72,3 @@ export type JournalEntry = {
     content: string;
     mood?: string;
 };
-
-    

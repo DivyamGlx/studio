@@ -52,8 +52,10 @@ export default function HomePage() {
                 </h1>
                 <p className="text-muted-foreground">Here’s a snapshot of your wellness journey.</p>
             </div>
-            <Button size="lg" className="bg-red-600 hover:bg-red-700 text-white">
-                <ShieldAlert className="mr-2" /> SOS - Get Help Now
+            <Button size="lg" asChild className="bg-destructive hover:bg-destructive/90">
+                <Link href="/crisis-support">
+                    <ShieldAlert className="mr-2" /> SOS - Get Help Now
+                </Link>
             </Button>
         </div>
 
@@ -149,25 +151,25 @@ export default function HomePage() {
         <div>
             <h2 className="text-xl font-headline font-semibold mb-4 text-center">Start a New Activity</h2>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <Link href="/chatbot">
+                <Link href="/chatbot" passHref>
                     <Card className="h-full text-center hover:bg-card hover:shadow-lg transition-shadow p-4 flex flex-col items-center justify-center">
                         <Bot className="size-8 mb-2 text-primary"/>
                         <p className="font-semibold">AI Chat</p>
                     </Card>
                 </Link>
-                <Link href="/journal">
+                <Link href="/journal" passHref>
                     <Card className="h-full text-center hover:bg-card hover:shadow-lg transition-shadow p-4 flex flex-col items-center justify-center">
                         <BookOpen className="size-8 mb-2 text-primary"/>
                         <p className="font-semibold">Private Journal</p>
                     </Card>
                 </Link>
-                 <Link href="/resources">
+                 <Link href="/ar-therapy" passHref>
                     <Card className="h-full text-center hover:bg-card hover:shadow-lg transition-shadow p-4 flex flex-col items-center justify-center">
                         <Activity className="size-8 mb-2 text-primary"/>
                         <p className="font-semibold">Exercises</p>
                     </Card>
                 </Link>
-                 <Link href="/forum">
+                 <Link href="/forum" passHref>
                     <Card className="h-full text-center hover:bg-card hover:shadow-lg transition-shadow p-4 flex flex-col items-center justify-center">
                         <Users className="size-8 mb-2 text-primary"/>
                         <p className="font-semibold">Community</p>
@@ -179,5 +181,3 @@ export default function HomePage() {
     </div>
   );
 }
-
-    

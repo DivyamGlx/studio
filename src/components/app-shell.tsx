@@ -44,7 +44,6 @@ const navItems: NavItem[] = [
     title: 'Journal',
     href: '/journal',
     icon: BookOpen,
-    protected: true,
   },
   {
     title: 'Resources',
@@ -70,7 +69,6 @@ const navItems: NavItem[] = [
     title: 'Gamification',
     href: '/gamification',
     icon: Trophy,
-    protected: true
   }
 ];
 
@@ -79,13 +77,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   
   const getPageTitle = () => {
-    const item = navItems.find(item => item.href === pathname);
     // Special case for root
     if (pathname === '/') return 'Dashboard';
+    const item = navItems.find(item => {
+        if (item.href === '/') return false;
+        return pathname.startsWith(item.href as string);
+    });
     return item ? item.title : 'MindCare';
   }
 
-  const visibleNavItems = navItems.filter(item => !item.protected || !!user);
+  const visibleNavItems = navItems;
 
   return (
     <SidebarProvider>
@@ -126,5 +127,3 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     </SidebarProvider>
   );
 }
-
-    
