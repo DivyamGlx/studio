@@ -11,6 +11,7 @@ import {
   BookOpen,
   ShieldAlert,
   Trophy,
+  Flower,
 } from 'lucide-react';
 import {
   SidebarProvider,
@@ -66,10 +67,96 @@ const navItems: NavItem[] = [
     icon: Wind,
   },
   {
+    title: 'Zen Garden',
+    href: '/zen-garden',
+    icon: Flower,
+  },
+  {
     title: 'Gamification',
     href: '/gamification',
     icon: Trophy,
   }
+];
+
+const protectedNavItems: NavItem[] = [
+  {
+    title: 'Dashboard',
+    href: '/',
+    icon: Home,
+  },
+  {
+    title: 'AI Chatbot',
+    href: '/chatbot',
+    icon: Bot,
+  },
+  {
+    title: 'Journal',
+    href: '/journal',
+    icon: BookOpen,
+  },
+  {
+    title: 'Resources',
+    href: '/resources',
+    icon: Library,
+  },
+  {
+    title: 'Appointments',
+    href: '/appointments',
+    icon: Calendar,
+  },
+  {
+    title: 'Community Forum',
+    href: '/forum',
+    icon: Users,
+  },
+  {
+    title: 'AR & Breathing',
+    href: '/ar-therapy',
+    icon: Wind,
+  },
+  {
+    title: 'Zen Garden',
+    href: '/zen-garden',
+    icon: Flower,
+  },
+  {
+    title: 'Gamification',
+    href: '/gamification',
+    icon: Trophy,
+  },
+  {
+      title: 'Admin',
+      href: '/admin/dashboard',
+      icon: ShieldAlert,
+  }
+];
+
+const publicNavItems: NavItem[] = [
+  {
+    title: 'AI Chatbot',
+    href: '/chatbot',
+    icon: Bot,
+  },
+  {
+    title: 'Resources',
+    href: '/resources',
+    icon: Library,
+  },
+  {
+    title: 'Community Forum',
+    href: '/forum',
+    icon: Users,
+  },
+  {
+    title: 'AR & Breathing',
+    href: '/ar-therapy',
+    icon: Wind,
+  },
+   {
+    title: 'Zen Garden',
+    href: '/zen-garden',
+    icon: Flower,
+  },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -79,14 +166,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const getPageTitle = () => {
     // Special case for root
     if (pathname === '/') return 'Dashboard';
-    const item = navItems.find(item => {
+    const allNavItems = [...protectedNavItems, ...publicNavItems];
+    const item = allNavItems.find(item => {
         if (item.href === '/') return false;
         return pathname.startsWith(item.href as string);
     });
     return item ? item.title : 'MindCare';
   }
 
-  const visibleNavItems = navItems;
+  const visibleNavItems = user ? protectedNavItems : publicNavItems;
 
   return (
     <SidebarProvider>

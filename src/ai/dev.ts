@@ -4,3 +4,4 @@ config();
 import '@/ai/flows/chatbot-sentiment-analysis.ts';
 import '@/ai/flows/chatbot-first-aid-support.ts';
 import '@/ai/flows/summarize-resources.ts';
+import '@/ai/flows/analyze-garden-interaction.ts';

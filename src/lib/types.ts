@@ -72,3 +72,9 @@ export type JournalEntry = {
     content: string;
     mood?: string;
 };
+
+export type ZenGardenInteraction = {
+    x: number;
+    y: number;
+    size: number;
+};
