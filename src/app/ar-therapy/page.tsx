@@ -110,14 +110,7 @@ function BreathingExercisePlayer() {
 
   const getSphereClass = () => {
     if (!isPlaying) return '';
-    const durationMap = {
-      'inhale': breathingPatterns[pattern].intervals.inhale,
-      'hold': 0.5,
-      'hold2': 0.5,
-      'exhale': breathingPatterns[pattern].intervals.exhale,
-    }
-    const duration = durationMap[phaseRef.current];
-
+    
     switch(phaseRef.current) {
         case 'inhale': return 'animate-inhale';
         case 'exhale': return 'animate-exhale';
@@ -267,16 +260,28 @@ export default function ARTherapyPage() {
             height: 150px;
             border-radius: 50%;
             background: radial-gradient(circle, hsl(var(--primary)), hsl(var(--accent)));
-            transition: transform 1s ease-in-out;
-            will-change: transform;
+            transition: transform 1s ease-in-out, background 1s ease-in-out;
+            will-change: transform, background;
         }
         @keyframes inhale {
-            from { transform: scale(1); }
-            to { transform: scale(1.5); }
+            from { 
+                transform: scale(1);
+                background: radial-gradient(circle, #111, #444);
+            }
+            to { 
+                transform: scale(1.5);
+                background: radial-gradient(circle, #facc15, #f59e0b);
+            }
         }
         @keyframes exhale {
-            from { transform: scale(1.5); }
-            to { transform: scale(1); }
+            from { 
+                transform: scale(1.5);
+                background: radial-gradient(circle, #facc15, #f59e0b);
+            }
+            to { 
+                transform: scale(1);
+                background: radial-gradient(circle, #111, #444);
+            }
         }
         @keyframes hold {
             /* No change in scale */
