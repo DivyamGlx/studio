@@ -63,7 +63,7 @@ export function SessionPlayer({ sessionPlan, onFinish, videoRef }: SessionPlayer
               <video ref={videoRef} className="absolute inset-0 w-full h-full object-cover" autoPlay muted playsInline />
             ) : null}
             <div className={cn("relative z-10", isAR && sessionPlan.camera_enabled ? "bg-black/30 text-white p-4 rounded-lg backdrop-blur-sm" : "")}>
-                <p className="text-8xl animate-pulse">🧘</p>
+                {(!isAR || !sessionPlan.camera_enabled) && <p className="text-8xl animate-pulse">🧘</p>}
                 <p className="mt-4">{isAR && sessionPlan.camera_enabled ? 'Look through your camera to see the calming orb.' : 'Imagine a calming orb.'}</p>
             </div>
         </div>
