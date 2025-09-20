@@ -194,7 +194,7 @@ function ARExerciseCard({ exercise }: { exercise: ARExercise }) {
               <Image
                   src={exercise.imageUrl}
                   alt={exercise.title}
-                  layout="fill"
+                  fill
                   objectFit="cover"
                   className={cn("transition-opacity", isPlaying ? 'opacity-0' : 'opacity-100')}
               />
@@ -254,7 +254,7 @@ export default function ARTherapyPage() {
   
 
   return (
-    <div className="p-4 sm:p-6 md:p-8 bg-yellow-100">
+    <div className="p-4 sm:p-6 md:p-8">
        <style jsx>{`
         .breathing-sphere {
             width: 150px;
