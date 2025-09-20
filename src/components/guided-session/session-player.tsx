@@ -15,7 +15,7 @@ type SessionPlayerProps = {
 
 // This is a mock player. The actual AR implementation would be complex.
 export function SessionPlayer({ sessionPlan, onFinish, videoRef }: SessionPlayerProps) {
-  const [timeRemaining, setTimeRemaining] = useState(sessionPlan.durationSeconds);
+  const [timeRemaining, setTimeRemaining] = useState(sessionPlan.duration_seconds);
   const [isPlaying, setIsPlaying] = useState(true);
 
   const intervalRef = useRef<NodeJS.Timeout>();
@@ -38,9 +38,9 @@ export function SessionPlayer({ sessionPlan, onFinish, videoRef }: SessionPlayer
   }, [isPlaying, onFinish]);
 
 
-  const totalDuration = sessionPlan.durationSeconds;
+  const totalDuration = sessionPlan.duration_seconds;
   const timeElapsed = totalDuration - timeRemaining;
-  const { cadenceSeconds, mode } = sessionPlan;
+  const { cadence_seconds, mode } = sessionPlan;
 
   const isAR = mode === 'arjs' || mode === 'webxr';
 
@@ -67,11 +67,13 @@ export function SessionPlayer({ sessionPlan, onFinish, videoRef }: SessionPlayer
         </div>
         <div className="space-y-4">
             <div className="text-center">
-                <h3 className="font-semibold text-primary text-lg">
-                    Inhale for {cadenceSeconds.inhale}, Exhale for {cadenceSeconds.exhale}
-                </h3>
+                {cadence_seconds && (
+                  <h3 className="font-semibold text-primary text-lg">
+                      Inhale for {cadence_seconds.inhale}, Exhale for {cadence_seconds.exhale}
+                  </h3>
+                )}
                 <p className="text-muted-foreground">Hum or chant OM on your exhale if you wish.</p>
-                {sessionPlan.om_mode === 'humming' && !sessionPlan.permission_states.microphone && (
+                {sessionPlan.om_mode === 'humming' && sessionPlan.permission_states && !sessionPlan.permission_states.microphone && (
                     <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground mt-1">
                         <MicOff className="size-4" /> Microphone visualization is off.
                     </div>
