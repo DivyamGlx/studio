@@ -250,17 +250,17 @@ export default function ARTherapyPage() {
     };
 
     getCameraPermission();
-  }, []);
+  }, [toast]);
   
 
   return (
-    <div className="p-4 sm:p-6 md:p-8 bg-yellow-50/50">
+    <div className="p-4 sm:p-6 md:p-8 bg-yellow-100">
        <style jsx>{`
         .breathing-sphere {
             width: 150px;
             height: 150px;
             border-radius: 50%;
-            background: radial-gradient(circle, hsl(var(--primary)), hsl(var(--accent)));
+            background: radial-gradient(circle, #000, #333);
             transition: transform 1s ease-in-out, background 1s ease-in-out;
             will-change: transform, background;
         }
@@ -281,7 +281,7 @@ export default function ARTherapyPage() {
             }
             to { 
                 transform: scale(1);
-                background: radial-gradient(circle, #fcd34d, #fca5a5);
+                background: radial-gradient(circle, #000, #333);
             }
         }
         @keyframes hold {
