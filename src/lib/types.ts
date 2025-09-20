@@ -80,3 +80,17 @@ export type ZenGardenInteraction = {
     y: number;
     size: number;
 };
+
+export interface MoodResponse {
+  question: string;
+  answer: string;
+}
+
+export interface MindCareState {
+  step: number;
+  mood: 'neutral' | 'sad' | 'stressed' | 'positive' | null;
+  responses: MoodResponse[];
+  currentQuestions: string[];
+  isComplete: boolean;
+  needsCrisisIntervention: boolean;
+}
