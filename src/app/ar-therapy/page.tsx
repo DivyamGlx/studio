@@ -35,10 +35,10 @@ export default function GuidedSessionPage() {
     <div className="p-4 sm:p-6 md:p-8">
       <header className="mb-8 text-center">
         <h1 className="font-headline text-3xl font-semibold">
-          AI Guided Wellness Session
+          AR Breathing & Gratitude
         </h1>
         <p className="mx-auto mt-2 max-w-2xl text-muted-foreground">
-          A personalized session of yoga, breathing, and gratitude just for you.
+          A personalized AR session of yoga, breathing, and gratitude just for you.
         </p>
       </header>
 
@@ -53,7 +53,7 @@ export default function GuidedSessionPage() {
       
       {sessionState === 'playing' && sessionPlan && (
         <SessionPlayer 
-            sessionPlan={sessionPlan}
+            sessionPlan={sessionPlan as any}
             onFinish={handleSessionFinish}
         />
       )}
