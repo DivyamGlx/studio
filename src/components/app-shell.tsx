@@ -133,6 +133,11 @@ const protectedNavItems: NavItem[] = [
 
 const publicNavItems: NavItem[] = [
   {
+    title: 'Dashboard',
+    href: '/',
+    icon: Home,
+  },
+  {
     title: 'AI Chatbot',
     href: '/chatbot',
     icon: Bot,

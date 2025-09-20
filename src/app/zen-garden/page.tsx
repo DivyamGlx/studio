@@ -14,7 +14,16 @@ interface Stone {
   y: number;
   size: number;
   rotation: number;
+  color: string;
 }
+
+const stoneColors = [
+    'hsl(210 30% 70%)',
+    'hsl(30 20% 65%)',
+    'hsl(190 25% 68%)',
+    'hsl(0 0% 55%)',
+    'hsl(20 15% 60%)',
+];
 
 export default function ZenGardenPage() {
   const [stones, setStones] = useState<Stone[]>([]);
@@ -35,6 +44,7 @@ export default function ZenGardenPage() {
         y: (y / rect.height) * 100,
         size: Math.random() * 30 + 15,
         rotation: Math.random() * 360,
+        color: stoneColors[Math.floor(Math.random() * stoneColors.length)],
       };
 
       setStones([...stones, newStone]);
@@ -80,15 +90,16 @@ export default function ZenGardenPage() {
     <div className="p-4 sm:p-6 md:p-8">
        <style jsx>{`
         .zen-garden {
-          background-image: radial-gradient(hsl(var(--muted)) 1px, transparent 1px);
-          background-size: 1.5rem 1.5rem;
-          background-color: hsl(var(--background));
+            background-color: hsl(35, 20%, 90%);
+            background-image:
+                radial-gradient(circle at 100% 0, transparent 20%, hsl(35, 20%, 85%) 20%, hsl(35, 20%, 85%) 30%, transparent 30%),
+                radial-gradient(circle at 0 100%, transparent 20%, hsl(35, 20%, 85%) 20%, hsl(35, 20%, 85%) 30%, transparent 30%);
+            background-size: 4em 4em;
         }
         .stone {
           position: absolute;
-          background-color: hsl(var(--muted-foreground) / 0.6);
           border-radius: 50%;
-          box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+          box-shadow: 0 2px 5px rgba(0,0,0,0.2), inset 0 2px 3px rgba(255,255,255,0.2), inset 0 -2px 3px rgba(0,0,0,0.3);
           transition: transform 0.2s ease-out;
         }
         .stone:hover {
@@ -123,6 +134,7 @@ export default function ZenGardenPage() {
                       width: `${stone.size}px`,
                       height: `${stone.size * (Math.random() * 0.4 + 0.8)}px`, // oval shape
                       transform: `translate(-50%, -50%) rotate(${stone.rotation}deg)`,
+                      backgroundColor: stone.color,
                     }}
                   />
                 ))}
