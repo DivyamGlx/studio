@@ -78,7 +78,7 @@ const navItems: NavItem[] = [
     icon: Trophy,
   },
   {
-    title: 'Quiz',
+    title: 'Mood checkin Quiz',
     href: '/quiz',
     icon: FileQuestion,
   }
@@ -131,7 +131,7 @@ const protectedNavItems: NavItem[] = [
     icon: Trophy,
   },
   {
-    title: 'Quiz',
+    title: 'Mood checkin Quiz',
     href: '/quiz',
     icon: FileQuestion,
   },
@@ -174,7 +174,7 @@ const publicNavItems: NavItem[] = [
     icon: Flower,
   },
   {
-    title: 'Quiz',
+    title: 'Mood checkin Quiz',
     href: '/quiz',
     icon: FileQuestion,
   },
