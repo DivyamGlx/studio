@@ -64,7 +64,7 @@ const navItems: NavItem[] = [
     icon: Users,
   },
   {
-    title: 'Guided Session',
+    title: 'AR based Breathing/Chanting session',
     href: '/ar-therapy',
     icon: Sparkles,
   },
@@ -117,7 +117,7 @@ const protectedNavItems: NavItem[] = [
     icon: Users,
   },
   {
-    title: 'Guided Session',
+    title: 'AR based Breathing/Chanting session',
     href: '/ar-therapy',
     icon: Sparkles,
   },
@@ -165,7 +165,7 @@ const publicNavItems: NavItem[] = [
     icon: Users,
   },
   {
-    title: 'Guided Session',
+    title: 'AR based Breathing/Chanting session',
     href: '/ar-therapy',
     icon: Sparkles,
   },
