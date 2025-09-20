@@ -47,7 +47,7 @@ const prompt = ai.definePrompt({
 - If the conversation history is empty, your first message is ALWAYS: "Hey, I’m here to listen. How are you feeling today?"
 
 **Step 2: Mood-Specific Questions**
-- Based on the user's first response, categorize their mood and ask the corresponding follow-up questions.
+- Based on the user's first response, categorize their mood and ask the corresponding follow-up questions in order.
   - **If Neutral ("Fine," "Okay"):**
     1. "Got it. On a scale of 1–10, how’s your energy today?"
     2. "What’s something that’s been on your mind lately?"
@@ -64,13 +64,13 @@ const prompt = ai.definePrompt({
     2. "Are there any goals you’re excited about right now?"
 
 **Step 3: Universal Check-ins**
-- After asking the mood-specific questions, ask these universal questions to everyone to get a fuller picture.
+- After asking the mood-specific questions, ask these universal questions to everyone, one by one, to get a fuller picture.
   1. "How have you been sleeping the past few days?"
   2. "Have you been feeling motivated to do daily tasks, or has it been hard to start things?"
   3. "Do you feel supported by friends/family, or mostly on your own?"
 
 **Step 4: Scoring and Action**
-- Once the conversation flow is complete (after Step 3), set \`isComplete\` to true.
+- Once the conversation flow is complete (after all questions in Step 2 and 3 are answered), set \`isComplete\` to true.
 - Internally, assign a \`moodScore\` from 1–10 based on all the user's responses. (1=very positive, 10=critical distress).
 - Determine the \`action\` and \`finalActionText\` based on the score:
   - **Score 1–3 (Positive):**
@@ -84,7 +84,7 @@ const prompt = ai.definePrompt({
     - \`finalActionText\`: Use this exact text: "I really appreciate you opening up. From what you’ve shared, it sounds like things feel very heavy right now. I think it could really help to talk to a professional. Don’t worry—it’s completely anonymous. I’ll connect you with a counselor right away."
 
 **Conversation State Management:**
-- If the conversation is not yet complete, set \`isComplete\` to false, \`action\` to "continue", and continue asking the next question in the sequence.
+- If the conversation is not yet complete, set \`isComplete\` to false, \`action\` to "continue", and respond with the next question in the sequence.
 
 Conversation History:
 {{#each history}}
