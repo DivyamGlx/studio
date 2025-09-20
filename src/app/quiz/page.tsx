@@ -106,8 +106,8 @@ export default function QuizPage() {
           color: white;
         }
         .no-option {
-          background-color: #ff69b4;
-          border-color: #ff69b4;
+          background-color: black;
+          border-color: black;
           color: white;
         }
       `}</style>
