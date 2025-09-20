@@ -16,9 +16,6 @@ import {
   Pause,
   Settings,
   Wind,
-  Fullscreen,
-  Volume2,
-  VolumeX,
 } from 'lucide-react';
 import {
   Select,
@@ -131,7 +128,7 @@ function BreathingExercisePlayer() {
   };
 
   return (
-    <Card className="max-w-2xl mx-auto overflow-hidden">
+    <Card className="overflow-hidden">
         <CardHeader>
             <CardTitle className="font-headline flex items-center gap-2"><Wind/> Interactive Breathing</CardTitle>
             <CardDescription>Follow the visual guide to find your calm.</CardDescription>
@@ -254,13 +251,13 @@ export default function ARTherapyPage() {
   
 
   return (
-    <div className="p-4 sm:p-6 md:p-8">
+    <div className="p-4 sm:p-6 md:p-8 bg-yellow-100/20">
        <style jsx>{`
         .breathing-sphere {
             width: 150px;
             height: 150px;
             border-radius: 50%;
-            background: radial-gradient(circle, #000, #333);
+            background: radial-gradient(circle, #333, #000);
             transition: transform 1s ease-in-out, background 1s ease-in-out;
             will-change: transform, background;
         }
@@ -281,7 +278,7 @@ export default function ARTherapyPage() {
             }
             to { 
                 transform: scale(1);
-                background: radial-gradient(circle, #000, #333);
+                background: radial-gradient(circle, #333, #000);
             }
         }
         @keyframes hold {
@@ -313,11 +310,8 @@ export default function ARTherapyPage() {
       </header>
 
       <div className="space-y-12">
-        <BreathingExercisePlayer />
-
-        <div>
-          <h2 className="text-2xl font-headline font-semibold mb-6 text-center">Augmented Reality Sessions</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <BreathingExercisePlayer />
             <Card>
                 <CardHeader>
                     <CardTitle>Live AR Preview</CardTitle>
@@ -339,7 +333,11 @@ export default function ARTherapyPage() {
                     </div>
                 </CardContent>
             </Card>
+        </div>
 
+        <div>
+          <h2 className="text-2xl font-headline font-semibold mb-6 text-center">Augmented Reality Sessions</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {arExercises.map((exercise) => (
               <ARExerciseCard key={exercise.id} exercise={exercise} />
             ))}
