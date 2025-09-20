@@ -1,4 +1,3 @@
-
 'use client';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -22,7 +21,7 @@ import {
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { generateGuidedSession, GenerateGuidedSessionOutput } from '@/ai/flows/guided-session-flow';
 import { Loader2 } from 'lucide-react';
 
@@ -44,9 +43,11 @@ type SessionSetupProps = {
   onError: (error: string) => void;
   isLoading: boolean;
   setIsLoading: (loading: boolean) => void;
+  hasCameraPermission: boolean;
+  hasMicPermission: boolean;
 };
 
-export function SessionSetup({ onSessionStart, onError, isLoading, setIsLoading }: SessionSetupProps) {
+export function SessionSetup({ onSessionStart, onError, isLoading, setIsLoading, hasCameraPermission, hasMicPermission }: SessionSetupProps) {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -83,9 +84,15 @@ export function SessionSetup({ onSessionStart, onError, isLoading, setIsLoading 
           audio: values.audio,
           chanting: values.chanting,
           badges: values.badges,
+          micPermission: hasMicPermission,
         },
       };
+      // Force 2D mode if no camera permission
       const result = await generateGuidedSession(input);
+      if (!hasCameraPermission) {
+        result.mode = '2d';
+        result.fallbackUsed = true;
+      }
       onSessionStart(result);
     } catch (e: any) {
       console.error(e);
@@ -95,9 +102,10 @@ export function SessionSetup({ onSessionStart, onError, isLoading, setIsLoading 
   }
 
   return (
-    <Card className="max-w-2xl mx-auto">
+    <Card>
       <CardHeader>
         <CardTitle>Prepare Your Session</CardTitle>
+        <CardDescription>Customize the session to fit your needs.</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>

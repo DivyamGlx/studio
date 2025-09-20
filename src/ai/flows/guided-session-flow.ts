@@ -26,6 +26,7 @@ const GenerateGuidedSessionInputSchema = z.object({
     audio: z.boolean().describe("Audio pacing on/off."),
     chanting: z.enum(['audible', 'silent', 'humming']).describe("OM chanting preference."),
     badges: z.boolean().describe("Achievement badges enabled/disabled."),
+    micPermission: z.boolean().describe("Whether microphone permission was granted."),
   }),
 });
 export type GenerateGuidedSessionInput = z.infer<typeof GenerateGuidedSessionInputSchema>;
@@ -60,7 +61,7 @@ const prompt = ai.definePrompt({
   name: 'guidedSessionPrompt',
   input: { schema: GenerateGuidedSessionInputSchema },
   output: { schema: GenerateGuidedSessionOutputSchema },
-  prompt: `You are a supportive, evidence‑informed wellness guide that leads a live session combining slow breathing, gentle yoga asanas, gratitude focus, and OM chanting to settle the nervous system and lift mood without medical claims or diagnosis. Prioritize psychological safety, clear options, opt‑outs, and accessible modifications so students can participate comfortably and stop at any time.
+  prompt: `You are a supportive wellness guide that runs an AR breathing + gratitude session, anchoring a calming 3D pacer in the real world and pairing exhales with gentle OM or humming to encourage relaxation and positive emotion without medical claims. Always prioritize psychological safety, clear choices, and accessible alternatives; invite opting out at any time and keep guidance simple and inclusive.
 
 **AR Mode:**
 Default to AR.js marker‑based AR to place a 3D “breath orb/lotus” that smoothly expands on inhale and contracts on exhale; enable marker smoothing to keep the object steady as the device moves. If WebXR immersive‑AR is available on the device, allow a markerless option for plane‑anchored placement; otherwise, fall back to AR.js examples or a 2D pacer when AR isn’t supported.
@@ -78,7 +79,7 @@ Layer one simple gratitude prompt per minute (a small helpful moment, a supporti
 Use a smooth scale/brightness animation for the 3D pacer synced to the breathing count, with on‑object labels “Inhale” and “Exhale” to minimize on‑screen clutter. Provide a subtle timer ring and progress dots for minutes completed, with high‑contrast AR overlays for visibility in varied lighting.
 
 **Audio and Mic:**
-Provide optional bell cues at phase changes and a soft OM tone reference so learners can hum in tune if they wish. If mic permission is granted, visualize exhale intensity/pitch as concentric ripples or glow amplitude; if denied, default to time‑based visuals only.
+Provide optional bell cues at phase changes and a soft OM tone reference so learners can hum in tune if they wish. If the user granted microphone permission (micPermission is true), set 'micVisualization' to 'on' and describe visualizations like concentric ripples or glow amplitude for the exhale. If denied, set 'micVisualization' to 'off' and default to time‑based visuals only.
 
 **Interaction:**
 - **Start:** “Find your marker/plane, place the lotus, and begin at 5‑in/5‑out; adjust if needed.”
