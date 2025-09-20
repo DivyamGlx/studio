@@ -8,7 +8,6 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Phone, Send, ShieldAlert, Sparkles, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { chatbotFirstAidSupport } from '@/ai/flows/chatbot-first-aid-support';
-import { analyzeSentimentAndRecommend } from '@/ai/flows/chatbot-sentiment-analysis';
 import { useToast } from '@/hooks/use-toast';
 import {
   AlertDialog,
@@ -77,18 +76,14 @@ export function ChatLayout() {
     setIsLoading(true);
 
     try {
-      // Run both AI flows in parallel
-      const [supportResponse, sentimentAnalysis] = await Promise.all([
-        chatbotFirstAidSupport({ query: input }),
-        analyzeSentimentAndRecommend({ message: input })
-      ]);
+      const supportResponse = await chatbotFirstAidSupport({ query: input });
       
       const aiMessage: Message = {
         id: (Date.now() + 1).toString(),
         text: supportResponse.response,
         sender: 'ai',
-        sentiment: sentimentAnalysis.sentiment,
-        recommendation: sentimentAnalysis.recommendation,
+        sentiment: supportResponse.sentiment,
+        recommendation: supportResponse.recommendation,
       };
 
       setMessages((prev) => [...prev, aiMessage]);
