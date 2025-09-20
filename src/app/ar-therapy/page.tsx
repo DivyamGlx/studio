@@ -144,8 +144,8 @@ function BreathingExercisePlayer() {
                     key={phase} // Re-trigger animation on phase change
                 />
                 <div className="absolute flex flex-col items-center justify-center text-center">
-                    <p className="text-xl font-medium text-white mix-blend-difference">{getPhaseText()}</p>
-                    <p className="text-6xl font-bold text-white mix-blend-difference">{countdown}</p>
+                    <p className="text-xl font-medium text-black mix-blend-difference">{getPhaseText()}</p>
+                    <p className="text-6xl font-bold text-black mix-blend-difference">{countdown}</p>
                 </div>
             </div>
 
@@ -254,7 +254,7 @@ export default function ARTherapyPage() {
   
 
   return (
-    <div className="p-4 sm:p-6 md:p-8">
+    <div className="p-4 sm:p-6 md:p-8 bg-yellow-50/50">
        <style jsx>{`
         .breathing-sphere {
             width: 150px;
@@ -267,7 +267,7 @@ export default function ARTherapyPage() {
         @keyframes inhale {
             from { 
                 transform: scale(1);
-                background: radial-gradient(circle, #111, #444);
+                background: radial-gradient(circle, #fcd34d, #fca5a5);
             }
             to { 
                 transform: scale(1.5);
@@ -281,7 +281,7 @@ export default function ARTherapyPage() {
             }
             to { 
                 transform: scale(1);
-                background: radial-gradient(circle, #111, #444);
+                background: radial-gradient(circle, #fcd34d, #fca5a5);
             }
         }
         @keyframes hold {
