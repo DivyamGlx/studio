@@ -1,6 +1,8 @@
 
 import type { LucideIcon } from "lucide-react";
 import type { AnalyzeJournalEntryOutput } from "@/ai/flows/analyze-journal-entry";
+import type { GenerateGuidedSessionOutput } from "@/ai/flows/guided-session-flow";
+
 
 export type NavItem = {
   title: string;
@@ -56,18 +58,6 @@ export type Mood = {
   label: string;
 };
 
-export type ARExercise = {
-  id:string;
-  title: string;
-  description: string;
-  imageUrl: string;
-  videoUrl: string;
-  imageHint: string;
-  duration: string;
-  isPremium: boolean;
-  points: number;
-};
-
 export type JournalEntry = {
     id: string;
     date: string;
@@ -96,3 +86,5 @@ export interface MindCareState {
   isComplete: boolean;
   needsCrisisIntervention: boolean;
 }
+
+export type GuidedSessionPlan = GenerateGuidedSessionOutput;

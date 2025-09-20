@@ -1,349 +1,82 @@
-
 'use client';
+import { useState } from 'react';
+import { SessionSetup } from '@/components/guided-session/session-setup';
+import { SessionPlayer } from '@/components/guided-session/session-player';
+import type {
+  GenerateGuidedSessionInput,
+  GenerateGuidedSessionOutput,
+} from '@/ai/flows/guided-session-flow';
 
-import { useState, useEffect, useRef } from 'react';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import {
-  Play,
-  Pause,
-  Settings,
-  Wind,
-} from 'lucide-react';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { cn } from '@/lib/utils';
-import { arExercises } from '@/lib/data';
-import type { ARExercise } from '@/lib/types';
-import Image from 'next/image';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { useToast } from '@/hooks/use-toast';
+export default function GuidedSessionPage() {
+  const [sessionState, setSessionState] = useState<'setup' | 'playing' | 'complete'>('setup');
+  const [sessionPlan, setSessionPlan] = useState<GenerateGuidedSessionOutput | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
 
-const breathingPatterns = {
-  '4-4-4': { name: 'Balanced Breathing', intervals: { inhale: 4, hold: 4, exhale: 4 }, total: 12 },
-  '4-7-8': { name: '4-7-8 Breathing', intervals: { inhale: 4, hold: 7, exhale: 8 }, total: 19 },
-  'box': { name: 'Box Breathing', intervals: { inhale: 4, hold: 4, exhale: 4, hold2: 4 }, total: 16 },
-};
-
-type PatternKey = keyof typeof breathingPatterns;
-
-function BreathingExercisePlayer() {
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [pattern, setPattern] = useState<PatternKey>('4-4-4');
-  const [phase, setPhase] = useState<'inhale' | 'hold' | 'exhale' | 'hold2'>('inhale');
-  const [countdown, setCountdown] = useState(0);
-  const timerRef = useRef<NodeJS.Timeout>();
-  const phaseRef = useRef(phase);
-
-  useEffect(() => {
-    if (isPlaying) {
-      const currentPattern = breathingPatterns[pattern];
-      const intervals = currentPattern.intervals;
-      
-      const sequence: { phase: 'inhale' | 'hold' | 'exhale' | 'hold2', duration: number }[] = [
-        { phase: 'inhale', duration: intervals.inhale },
-        { phase: 'hold', duration: intervals.hold },
-        { phase: 'exhale', duration: intervals.exhale },
-      ];
-
-      if (pattern === 'box' && 'hold2' in intervals) {
-        sequence.push({ phase: 'hold2', duration: intervals.hold2 });
-      }
-
-      let sequenceIndex = 0;
-
-      const runTimer = () => {
-        const currentPhase = sequence[sequenceIndex];
-        phaseRef.current = currentPhase.phase;
-        setPhase(currentPhase.phase);
-        setCountdown(currentPhase.duration);
-
-        timerRef.current = setInterval(() => {
-          setCountdown(prev => {
-            if (prev <= 1) {
-              sequenceIndex = (sequenceIndex + 1) % sequence.length;
-              const nextPhase = sequence[sequenceIndex];
-              phaseRef.current = nextPhase.phase;
-              setPhase(nextPhase.phase);
-              return nextPhase.duration;
-            }
-            return prev - 1;
-          });
-        }, 1000);
-      };
-
-      runTimer();
-    } else {
-      clearInterval(timerRef.current);
-    }
-
-    return () => clearInterval(timerRef.current);
-  }, [isPlaying, pattern]);
-
-  const handleTogglePlay = () => {
-    setIsPlaying(!isPlaying);
+  const handleSessionStart = (plan: GenerateGuidedSessionOutput) => {
+    setSessionPlan(plan);
+    setIsLoading(false);
+    setSessionState('playing');
   };
-
-  const getPhaseText = () => {
-    switch(phase) {
-      case 'inhale': return 'Breathe In...';
-      case 'hold': return 'Hold';
-      case 'exhale': return 'Breathe Out...';
-      case 'hold2': return 'Hold';
-      default: return '';
-    }
+  
+  const handleSessionFinish = () => {
+    setSessionState('complete');
+    // Here you would typically award points/badges based on sessionPlan.achievements
   }
 
-  const getSphereClass = () => {
-    if (!isPlaying) return '';
-    
-    switch(phaseRef.current) {
-        case 'inhale': return 'animate-inhale';
-        case 'exhale': return 'animate-exhale';
-        default: return 'animate-hold';
-    }
+  const handleReset = () => {
+    setSessionPlan(null);
+    setSessionState('setup');
+    setError(null);
+    setIsLoading(false);
   }
-  
-  const getSphereStyle = () => {
-    if (!isPlaying) return {};
-    const durationMap = {
-      'inhale': `${breathingPatterns[pattern].intervals.inhale}s`,
-      'exhale': `${breathingPatterns[pattern].intervals.exhale}s`,
-      'hold': '0.5s',
-      'hold2': '0.5s',
-    };
-    return { animationDuration: durationMap[phaseRef.current] };
-  };
 
   return (
-    <Card className="overflow-hidden">
-        <CardHeader>
-            <CardTitle className="font-headline flex items-center gap-2"><Wind/> Interactive Breathing</CardTitle>
-            <CardDescription>Follow the visual guide to find your calm.</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col items-center justify-center space-y-8 p-8 md:p-12">
-            <div className="relative flex items-center justify-center w-64 h-64">
-                <div 
-                    className={cn("breathing-sphere shadow-2xl", getSphereClass())}
-                    style={getSphereStyle()}
-                    key={phase} // Re-trigger animation on phase change
-                />
-                <div className="absolute flex flex-col items-center justify-center text-center">
-                    <p className="text-xl font-medium text-black mix-blend-difference">{getPhaseText()}</p>
-                    <p className="text-6xl font-bold text-black mix-blend-difference">{countdown}</p>
-                </div>
-            </div>
-
-            <div className="text-center">
-                <p className="font-medium">{breathingPatterns[pattern].name}</p>
-                <p className="text-muted-foreground text-sm">Follow the sphere as it expands and contracts.</p>
-            </div>
-        </CardContent>
-        <CardFooter className="bg-muted/50 p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-2">
-                <Settings className="text-muted-foreground" />
-                <Select value={pattern} onValueChange={(value) => setPattern(value as PatternKey)} disabled={isPlaying}>
-                    <SelectTrigger className="w-[180px]">
-                        <SelectValue placeholder="Select a pattern" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="4-4-4">{breathingPatterns['4-4-4'].name}</SelectItem>
-                        <SelectItem value="4-7-8">{breathingPatterns['4-7-8'].name}</SelectItem>
-                        <SelectItem value="box">{breathingPatterns['box'].name}</SelectItem>
-                    </SelectContent>
-                </Select>
-            </div>
-            <Button onClick={handleTogglePlay} size="lg">
-                {isPlaying ? <Pause className="mr-2" /> : <Play className="mr-2" />}
-                {isPlaying ? 'Pause' : 'Play'}
-            </Button>
-        </CardFooter>
-      </Card>
-  )
-}
-
-function ARExerciseCard({ exercise }: { exercise: ARExercise }) {
-  const [isPlaying, setIsPlaying] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  const handlePlay = () => {
-    if (videoRef.current) {
-        setIsPlaying(true);
-        videoRef.current.play();
-    }
-  };
-  
-  return (
-      <Card className="overflow-hidden">
-          <div className="relative aspect-video">
-              <Image
-                  src={exercise.imageUrl}
-                  alt={exercise.title}
-                  fill
-                  objectFit="cover"
-                  className={cn("transition-opacity", isPlaying ? 'opacity-0' : 'opacity-100')}
-              />
-              <video 
-                  ref={videoRef} 
-                  className={cn("absolute inset-0 w-full h-full", isPlaying ? "z-10" : "-z-10")}
-                  src={exercise.videoUrl}
-                  onEnded={() => setIsPlaying(false)}
-                  controls={isPlaying}
-              />
-          </div>
-          <CardHeader>
-              <CardTitle>{exercise.title}</CardTitle>
-              <CardDescription>{exercise.description}</CardDescription>
-          </CardHeader>
-          <CardContent>
-              <p className="text-sm text-muted-foreground">{exercise.duration}</p>
-          </CardContent>
-          <CardFooter>
-            {!isPlaying && (
-              <Button onClick={handlePlay} className="w-full">
-                  <Play className="mr-2" /> Start Session
-              </Button>
-            )}
-          </CardFooter>
-      </Card>
-  );
-}
-
-export default function ARTherapyPage() {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
-  const { toast } = useToast();
-
-  useEffect(() => {
-    const getCameraPermission = async () => {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-        setHasCameraPermission(true);
-
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-        }
-      } catch (error) {
-        console.error('Error accessing camera:', error);
-        setHasCameraPermission(false);
-        toast({
-          variant: 'destructive',
-          title: 'Camera Access Denied',
-          description: 'Please enable camera permissions in your browser settings to use this app.',
-        });
-      }
-    };
-
-    getCameraPermission();
-  }, [toast]);
-  
-
-  return (
-    <div className="p-4 sm:p-6 md:p-8 bg-yellow-100/20">
-       <style jsx>{`
-        .breathing-sphere {
-            width: 150px;
-            height: 150px;
-            border-radius: 50%;
-            background: radial-gradient(circle, #333, #000);
-            transition: transform 1s ease-in-out, background 1s ease-in-out;
-            will-change: transform, background;
-        }
-        @keyframes inhale {
-            from { 
-                transform: scale(1);
-                background: radial-gradient(circle, #fcd34d, #fca5a5);
-            }
-            to { 
-                transform: scale(1.5);
-                background: radial-gradient(circle, #facc15, #f59e0b);
-            }
-        }
-        @keyframes exhale {
-            from { 
-                transform: scale(1.5);
-                background: radial-gradient(circle, #facc15, #f59e0b);
-            }
-            to { 
-                transform: scale(1);
-                background: radial-gradient(circle, #333, #000);
-            }
-        }
-        @keyframes hold {
-            /* No change in scale */
-        }
-        .animate-inhale {
-            animation-name: inhale;
-            animation-timing-function: ease-out;
-            animation-fill-mode: forwards;
-        }
-        .animate-exhale {
-            animation-name: exhale;
-            animation-timing-function: ease-in;
-            animation-fill-mode: forwards;
-        }
-        .animate-hold {
-            animation-name: hold;
-            animation-timing-function: linear;
-            animation-fill-mode: forwards;
-        }
-      `}</style>
+    <div className="p-4 sm:p-6 md:p-8">
       <header className="mb-8 text-center">
         <h1 className="font-headline text-3xl font-semibold">
-          AR & Breathing Exercises
+          AI Guided Wellness Session
         </h1>
         <p className="mx-auto mt-2 max-w-2xl text-muted-foreground">
-          Immerse yourself in augmented reality experiences or center yourself with guided breathing.
+          A personalized session of yoga, breathing, and gratitude just for you.
         </p>
       </header>
 
-      <div className="space-y-12">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <BreathingExercisePlayer />
-            <Card>
-                <CardHeader>
-                    <CardTitle>Live AR Preview</CardTitle>
-                    <CardDescription>Your camera feed for AR experiences.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <div className="aspect-video bg-muted rounded-md overflow-hidden relative">
-                      <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
-                      {hasCameraPermission === false && (
-                          <div className="absolute inset-0 flex items-center justify-center p-4">
-                              <Alert variant="destructive">
-                                  <AlertTitle>Camera Access Required</AlertTitle>
-                                  <AlertDescription>
-                                      Please allow camera access in your browser settings to use AR features.
-                                  </AlertDescription>
-                              </Alert>
-                          </div>
-                      )}
-                    </div>
-                </CardContent>
-            </Card>
-        </div>
+      {sessionState === 'setup' && (
+        <SessionSetup 
+          onSessionStart={handleSessionStart} 
+          onError={setError}
+          isLoading={isLoading}
+          setIsLoading={setIsLoading}
+        />
+      )}
+      
+      {sessionState === 'playing' && sessionPlan && (
+        <SessionPlayer 
+            sessionPlan={sessionPlan}
+            onFinish={handleSessionFinish}
+        />
+      )}
 
-        <div>
-          <h2 className="text-2xl font-headline font-semibold mb-6 text-center">Augmented Reality Sessions</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {arExercises.map((exercise) => (
-              <ARExerciseCard key={exercise.id} exercise={exercise} />
-            ))}
-          </div>
+      {sessionState === 'complete' && sessionPlan && (
+         <div className="text-center max-w-md mx-auto">
+            <h2 className="text-2xl font-headline font-semibold">Session Complete!</h2>
+            <p className="text-muted-foreground mt-2">{sessionPlan.closingMessage}</p>
+            {/* Display achievements here */}
+         </div>
+      )}
+      
+      {error && (
+        <div className="text-center text-destructive">
+            <p>Could not generate session: {error}</p>
         </div>
-      </div>
+      )}
+
+      {(sessionState !== 'setup' && sessionState !== 'playing') && (
+         <div className="text-center mt-8">
+            <button onClick={handleReset}>Start a new session</button>
+         </div>
+      )}
     </div>
   );
 }

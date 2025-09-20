@@ -1,5 +1,5 @@
 
-import type { Counselor, Resource, ForumPost, Mood, ARExercise } from './types';
+import type { Counselor, Resource, ForumPost, Mood } from './types';
 
 export const counselors: Counselor[] = [
   {
@@ -171,28 +171,3 @@ export const moods: Mood[] = [
   { emoji: '😟', label: 'Sad' },
   { emoji: '😠', label: 'Angry' },
 ];
-
-export const arExercises: ARExercise[] = [
-    {
-        id: 'ar-1',
-        title: 'AR Breathing Sphere',
-        description: 'Visualize your breath with a calming sphere that expands and contracts in your own room.',
-        imageUrl: 'https://picsum.photos/seed/ar1/600/400',
-        videoUrl: 'https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
-        imageHint: 'forest light',
-        duration: '5 min',
-        isPremium: false,
-        points: 25,
-    },
-    {
-        id: 'ar-2',
-        title: 'Mindful Garden',
-        description: 'Grow a beautiful virtual garden on your desk. A premium AR experience.',
-        imageUrl: 'https://picsum.photos/seed/ar2/600/400',
-        videoUrl: 'https://storage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4',
-        imageHint: 'zen garden',
-        duration: '10 min',
-        isPremium: true,
-        points: 75,
-    }
-]

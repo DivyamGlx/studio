@@ -13,6 +13,7 @@ import {
   Trophy,
   Flower,
   FileQuestion,
+  Sparkles,
 } from 'lucide-react';
 import {
   SidebarProvider,
@@ -63,9 +64,9 @@ const navItems: NavItem[] = [
     icon: Users,
   },
   {
-    title: 'AR & Breathing',
+    title: 'Guided Session',
     href: '/ar-therapy',
-    icon: Wind,
+    icon: Sparkles,
   },
   {
     title: 'Zen Garden',
@@ -116,9 +117,9 @@ const protectedNavItems: NavItem[] = [
     icon: Users,
   },
   {
-    title: 'AR & Breathing',
+    title: 'Guided Session',
     href: '/ar-therapy',
-    icon: Wind,
+    icon: Sparkles,
   },
   {
     title: 'Zen Garden',
@@ -164,9 +165,9 @@ const publicNavItems: NavItem[] = [
     icon: Users,
   },
   {
-    title: 'AR & Breathing',
+    title: 'Guided Session',
     href: '/ar-therapy',
-    icon: Wind,
+    icon: Sparkles,
   },
    {
     title: 'Zen Garden',
