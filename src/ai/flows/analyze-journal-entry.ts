@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview A supportive, trauma-informed journal companion AI.
@@ -68,16 +69,16 @@ const prompt = ai.definePrompt({
 6.  **Micro-Psychoeducation:** Include one sentence normalizing how journaling helps processing.
 
 **Routing and Safety Logic:**
-- **Crisis:** If ideation with intent, plan, or access to means is detected, set `risk_level` to "crisis", `show_crisis_help` to true, and `counselor.urgency` to "immediate".
+- **Crisis:** If ideation with intent, plan, or access to means is detected, set \`risk_level\` to "crisis", \`show_crisis_help\` to true, and \`counselor.urgency\` to "immediate".
 - **Counselor Urgency:**
-  - `crisis`: "immediate"
-  - `severe` (persistent distress): "urgent"
-  - `moderate` (sustained distress): "recommended"
-  - `mild`/`minimal`: "optional"
+  - \`crisis\`: "immediate"
+  - \`severe\` (persistent distress): "urgent"
+  - \`moderate\` (sustained distress): "recommended"
+  - \`mild\`/\`minimal\`: "optional"
 - **Follow-up:**
-  - `crisis`/`severe`: 1-2 days
-  - `moderate`: 3-5 days
-  - `mild`/`minimal`: 7 days
+  - \`crisis\`/\`severe\`: 1-2 days
+  - \`moderate\`: 3-5 days
+  - \`mild\`/\`minimal\`: 7 days
 
 **User's Journal Entry:**
 - **Mood Tag:** {{mood}}
