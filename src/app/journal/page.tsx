@@ -35,8 +35,13 @@ import { Textarea } from '@/components/ui/textarea';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { PlusCircle, Trash2 } from 'lucide-react';
+import { Loader2, PlusCircle, Sparkles, Trash2, BrainCircuit } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { analyzeJournalEntry, AnalyzeJournalEntryOutput } from '@/ai/flows/analyze-journal-entry';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import Link from 'next/link';
+import { Badge } from '@/components/ui/badge';
+
 
 const formSchema = z.object({
   title: z.string().min(1, 'Title is required.'),
@@ -48,6 +53,7 @@ const LOCAL_STORAGE_KEY = 'mindcare-journal-entries';
 export default function JournalPage() {
   const [entries, setEntries] = useState<JournalEntry[]>([]);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isAnalysisLoading, setIsAnalysisLoading] = useState<string | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -66,7 +72,33 @@ export default function JournalPage() {
     defaultValues: { title: '', content: '' },
   });
 
-  const onSubmit = (values: z.infer<typeof formSchema>) => {
+  const runAnalysis = async (entryId: string, content: string) => {
+    setIsAnalysisLoading(entryId);
+    try {
+        const analysis = await analyzeJournalEntry({ content });
+        const updatedEntries = entries.map(entry => 
+            entry.id === entryId ? { ...entry, analysis } : entry
+        );
+        // This won't work perfectly because state update is async, so we'll update local storage with the new analysis directly
+        const storedEntries = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || '[]');
+        const finalEntries = storedEntries.map((e: JournalEntry) => e.id === entryId ? {...e, analysis} : e);
+
+        setEntries(finalEntries);
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(finalEntries));
+
+    } catch (error) {
+        console.error("Analysis failed", error);
+        toast({
+            title: "Analysis Failed",
+            description: "Could not get an analysis for this entry.",
+            variant: "destructive",
+        });
+    } finally {
+        setIsAnalysisLoading(null);
+    }
+  }
+
+  const onSubmit = async (values: z.infer<typeof formSchema>) => {
     const newEntry: JournalEntry = {
       id: Date.now().toString(),
       date: new Date().toLocaleDateString('en-US', {
@@ -76,6 +108,7 @@ export default function JournalPage() {
       }),
       title: values.title,
       content: values.content,
+      analysis: null,
     };
     const updatedEntries = [...entries, newEntry];
     setEntries(updatedEntries);
@@ -86,6 +119,8 @@ export default function JournalPage() {
     });
     form.reset();
     setIsDialogOpen(false);
+
+    await runAnalysis(newEntry.id, newEntry.content);
   };
   
   const deleteEntry = (id: string) => {
@@ -121,7 +156,7 @@ export default function JournalPage() {
             <DialogHeader>
               <DialogTitle>New Journal Entry</DialogTitle>
               <DialogDescription>
-                What's on your mind today?
+                What's on your mind today? After you save, our AI will offer some gentle feedback.
               </DialogDescription>
             </DialogHeader>
             <Form {...form}>
@@ -177,9 +212,61 @@ export default function JournalPage() {
                   <CardTitle className="font-headline text-xl">{entry.title}</CardTitle>
                   <CardDescription>{entry.date}</CardDescription>
                 </div>
-                <Button variant="ghost" size="icon" onClick={() => deleteEntry(entry.id)}>
-                    <Trash2 className="size-4 text-muted-foreground hover:text-destructive"/>
-                </Button>
+                <div className="flex items-center gap-2">
+                    {entry.analysis ? (
+                       <Dialog>
+                        <DialogTrigger asChild>
+                           <Button variant="outline" size="sm"><Sparkles className="mr-2" /> View Analysis</Button>
+                        </DialogTrigger>
+                        <DialogContent className="max-w-md">
+                            <DialogHeader>
+                                <DialogTitle className="flex items-center gap-2"><BrainCircuit /> AI Journal Companion</DialogTitle>
+                                <DialogDescription>Here are some gentle reflections on your entry.</DialogDescription>
+                            </DialogHeader>
+                            <div className="space-y-4">
+                                {entry.analysis.actions.show_crisis_help && (
+                                    <Alert variant="destructive">
+                                        <AlertTitle>Immediate Support Recommended</AlertTitle>
+                                        <AlertDescription>
+                                            It sounds like things are very difficult right now. Please consider reaching out for immediate help.
+                                        </AlertDescription>
+                                    </Alert>
+                                )}
+                                <p className="text-sm text-muted-foreground italic">"{entry.analysis.supportive_message}"</p>
+                                
+                                <div>
+                                    <h4 className="font-semibold text-sm mb-2">Suggested Exercises:</h4>
+                                    <div className="flex flex-wrap gap-2">
+                                        {entry.analysis.suggested_exercises.map(ex => <Badge variant="secondary" key={ex}>{ex}</Badge>)}
+                                    </div>
+                                </div>
+                                 <div>
+                                    <h4 className="font-semibold text-sm mb-2">Key Themes:</h4>
+                                    <div className="flex flex-wrap gap-2">
+                                        {entry.analysis.key_themes.map(theme => <Badge variant="outline" key={theme}>{theme}</Badge>)}
+                                    </div>
+                                </div>
+                            </div>
+                            <DialogFooter>
+                                <DialogClose asChild><Button variant="ghost">Close</Button></DialogClose>
+                                {entry.analysis.actions.show_counselor_option && (
+                                    <Button asChild>
+                                        <Link href="/appointments">{entry.analysis.actions.counselor.cta_label}</Link>
+                                    </Button>
+                                )}
+                            </DialogFooter>
+                        </DialogContent>
+                       </Dialog>
+                    ) : (
+                        <Button variant="outline" size="sm" onClick={() => runAnalysis(entry.id, entry.content)} disabled={isAnalysisLoading === entry.id}>
+                            {isAnalysisLoading === entry.id ? <Loader2 className="mr-2 animate-spin" /> : <Sparkles className="mr-2" />}
+                            {isAnalysisLoading === entry.id ? 'Analyzing...' : 'Analyze'}
+                        </Button>
+                    )}
+                    <Button variant="ghost" size="icon" onClick={() => deleteEntry(entry.id)}>
+                        <Trash2 className="size-4 text-muted-foreground hover:text-destructive"/>
+                    </Button>
+                </div>
               </CardHeader>
               <CardContent>
                 <p className="whitespace-pre-wrap text-sm text-muted-foreground">
@@ -198,5 +285,3 @@ export default function JournalPage() {
     </div>
   );
 }
-
-    

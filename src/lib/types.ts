@@ -1,5 +1,6 @@
 
 import type { LucideIcon } from "lucide-react";
+import type { AnalyzeJournalEntryOutput } from "@/ai/flows/analyze-journal-entry";
 
 export type NavItem = {
   title: string;
@@ -56,7 +57,7 @@ export type Mood = {
 };
 
 export type ARExercise = {
-  id: string;
+  id:string;
   title: string;
   description: string;
   imageUrl: string;
@@ -73,6 +74,7 @@ export type JournalEntry = {
     title: string;
     content: string;
     mood?: string;
+    analysis: AnalyzeJournalEntryOutput | null;
 };
 
 export type ZenGardenInteraction = {
