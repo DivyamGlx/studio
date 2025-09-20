@@ -1,3 +1,4 @@
+
 'use client';
 import { useState, useEffect, useRef } from 'react';
 import { SessionSetup } from '@/components/guided-session/session-setup';
@@ -25,13 +26,15 @@ export default function GuidedSessionPage() {
     // Pre-flight check for permissions
     const checkPermissions = async () => {
       try {
-        const cameraStatus = await navigator.permissions.query({ name: 'camera' as PermissionName });
-        if (cameraStatus.state === 'granted') setHasCameraPermission(true);
-        if (cameraStatus.state === 'denied') setHasCameraPermission(false);
-        
-        const micStatus = await navigator.permissions.query({ name: 'microphone' as PermissionName });
-        if (micStatus.state === 'granted') setHasMicPermission(true);
-        if (micStatus.state === 'denied') setHasMicPermission(false);
+        if (navigator.permissions) {
+          const cameraStatus = await navigator.permissions.query({ name: 'camera' as PermissionName });
+          setHasCameraPermission(cameraStatus.state === 'granted');
+          cameraStatus.onchange = () => setHasCameraPermission(cameraStatus.state === 'granted');
+
+          const micStatus = await navigator.permissions.query({ name: 'microphone' as PermissionName });
+          setHasMicPermission(micStatus.state === 'granted');
+          micStatus.onchange = () => setHasMicPermission(micStatus.state === 'granted');
+        }
       } catch (e) {
         console.warn("Permissions API not supported, will ask on-demand.");
       }
@@ -39,36 +42,47 @@ export default function GuidedSessionPage() {
     checkPermissions();
   }, []);
 
-  const requestCameraPermission = async () => {
-      if (hasCameraPermission) return;
-      setIsLoading(true);
+  const requestCameraAndStart = async (plan: GenerateGuidedSessionOutput) => {
+    setIsLoading(true);
+    // If we want AR, we must have camera permission.
+    if (plan.mode !== '2d') {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ video: true });
         setHasCameraPermission(true);
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
         }
-        toast({ title: "Camera Access Granted" });
+        plan.permission_states.camera = 'granted';
       } catch (error) {
         console.error('Error accessing camera:', error);
         setHasCameraPermission(false);
-        setError("Camera access is required for the AR experience. You can still use the 2D version.");
+        toast({
+          variant: 'destructive',
+          title: 'Camera Access Denied',
+          description: 'AR mode disabled. Continuing in 2D mode.',
+        });
+        // Fallback to 2D mode
+        plan.mode = '2d';
+        plan.camera_enabled = false;
+        plan.fallback_used = true;
+        plan.permission_states.camera = 'denied';
       }
-      setIsLoading(false);
-  }
+    }
+    
+    // Optional mic permission
+    if (plan.audio_cues === 'on') { // Simplified logic for mic
+        try {
+            await navigator.mediaDevices.getUserMedia({ audio: true });
+            setHasMicPermission(true);
+        } catch (error) {
+            console.error('Mic access denied:', error);
+            setHasMicPermission(false);
+        }
+    }
 
-  const requestMicPermission = async () => {
-    if (hasMicPermission) return;
-    try {
-        await navigator.mediaDevices.getUserMedia({ audio: true });
-        setHasMicPermission(true);
-        toast({ title: "Microphone Access Granted" });
-      } catch (error) {
-        console.error('Error accessing microphone:', error);
-        setHasMicPermission(false);
-        toast({ variant: 'destructive', title: "Microphone access denied", description: "OM visualization will be disabled."});
-      }
-  }
+    handleSessionStart(plan);
+    setIsLoading(false);
+  };
 
 
   const handleSessionStart = (plan: GenerateGuidedSessionOutput) => {
@@ -79,6 +93,12 @@ export default function GuidedSessionPage() {
   
   const handleSessionFinish = () => {
     setSessionState('complete');
+    // Stop camera stream
+    if (videoRef.current && videoRef.current.srcObject) {
+        const stream = videoRef.current.srcObject as MediaStream;
+        stream.getTracks().forEach(track => track.stop());
+        videoRef.current.srcObject = null;
+    }
     // Here you would typically award points/badges based on sessionPlan.achievements
   }
 
@@ -103,41 +123,17 @@ export default function GuidedSessionPage() {
       {sessionState === 'setup' && (
         <div className="max-w-2xl mx-auto space-y-6">
           <SessionSetup 
-            onSessionStart={handleSessionStart} 
+            onSessionStart={requestCameraAndStart}
             onError={setError}
             isLoading={isLoading}
             setIsLoading={setIsLoading}
-            hasCameraPermission={!!hasCameraPermission}
-            hasMicPermission={!!hasMicPermission}
           />
-          <div className="p-4 border rounded-lg space-y-4">
-              <h3 className="font-semibold">Permissions</h3>
-              <p className="text-sm text-muted-foreground">
-                Enable your camera for the full AR experience and your microphone to visualize your OM chanting. This is optional. Camera and mic data are processed on-device and never stored.
-              </p>
-               <div className="flex flex-col sm:flex-row gap-4">
-                 <Button onClick={requestCameraPermission} disabled={hasCameraPermission === true} className="w-full">
-                    <Camera className="mr-2"/> {hasCameraPermission ? 'Camera Enabled' : 'Enable Camera'}
-                 </Button>
-                 <Button onClick={requestMicPermission} disabled={hasMicPermission === true} variant="outline" className="w-full">
-                     <Mic className="mr-2"/> {hasMicPermission ? 'Mic Enabled' : 'Enable Mic (Optional)'}
-                 </Button>
-               </div>
-               {hasCameraPermission === false && (
-                   <Alert variant="destructive">
-                       <AlertTitle>Camera Access Denied</AlertTitle>
-                       <AlertDescription>
-                           You have denied camera access. The AR experience will be disabled. You can change this in your browser settings.
-                       </AlertDescription>
-                   </Alert>
-               )}
-          </div>
         </div>
       )}
       
       {sessionState === 'playing' && sessionPlan && (
         <SessionPlayer 
-            sessionPlan={sessionPlan as any}
+            sessionPlan={sessionPlan}
             onFinish={handleSessionFinish}
             videoRef={videoRef}
         />
@@ -148,20 +144,28 @@ export default function GuidedSessionPage() {
             <h2 className="text-2xl font-headline font-semibold">Session Complete!</h2>
             <p className="text-muted-foreground mt-2">{sessionPlan.closingMessage}</p>
             {/* Display achievements here */}
+            <div className="mt-8">
+                <Button onClick={handleReset} variant="outline">Start a new session</Button>
+            </div>
          </div>
       )}
       
       {error && (
         <div className="text-center text-destructive">
             <p>Could not generate session: {error}</p>
+            <Button onClick={handleReset} variant="link">Try again</Button>
         </div>
       )}
 
-      {(sessionState !== 'setup' && sessionState !== 'playing') && (
-         <div className="text-center mt-8">
-            <Button onClick={handleReset} variant="outline">Start a new session</Button>
-         </div>
+      {sessionState === 'setup' && hasCameraPermission === false && (
+         <Alert variant="destructive" className="max-w-2xl mx-auto">
+            <AlertTitle>Camera Access Recommended</AlertTitle>
+            <AlertDescription>
+                Camera access is denied. The AR experience will be disabled. You can still use the 2D session or change permissions in your browser settings.
+            </AlertDescription>
+        </Alert>
       )}
+
     </div>
   );
 }

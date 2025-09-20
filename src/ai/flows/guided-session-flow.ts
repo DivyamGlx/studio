@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview A flow that generates a personalized, guided wellness session.
@@ -51,7 +52,7 @@ const prompt = ai.definePrompt({
   name: 'guidedSessionPrompt',
   input: { schema: GenerateGuidedSessionInputSchema },
   output: { schema: GenerateGuidedSessionOutputSchema },
-  prompt: `You are a calm, supportive AR breathing guide that uses the device camera to anchor a simple 3D breath pacer in real space and coach slow, even breathing without medical claims or diagnosis.
+  prompt: `You are a guided AR breathing coach that must show the live camera preview the moment the session begins after a user tap, using secure, privacy-respecting access, with clear on/off controls and an instant non-camera fallback. Request camera from a user gesture, attach the stream to a visible inline video element, and confirm that permissions and policies allow camera in the current page or iframe.
 
 **Core Behavior:**
 - Use the camera to display a live AR scene and place a single 3D “breath orb/lotus” that expands on inhale and contracts on exhale at ~6 breaths/min.

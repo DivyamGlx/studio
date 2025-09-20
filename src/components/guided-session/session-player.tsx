@@ -1,14 +1,15 @@
+
 'use client';
 import { useState, useEffect, useRef } from 'react';
-import type { GuidedSessionPlan } from '@/lib/types';
+import type { GenerateGuidedSessionOutput } from '@/ai/flows/guided-session-flow';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Pause, Play, SkipForward, MicOff } from 'lucide-react';
+import { Pause, Play, SkipForward } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 type SessionPlayerProps = {
-  sessionPlan: GuidedSessionPlan;
+  sessionPlan: GenerateGuidedSessionOutput;
   onFinish: () => void;
   videoRef: React.RefObject<HTMLVideoElement>;
 };
@@ -25,6 +26,7 @@ export function SessionPlayer({ sessionPlan, onFinish, videoRef }: SessionPlayer
       intervalRef.current = setInterval(() => {
         setTimeRemaining(prev => {
             if (prev <= 1) {
+                clearInterval(intervalRef.current);
                 onFinish();
                 return 0;
             }
@@ -73,11 +75,6 @@ export function SessionPlayer({ sessionPlan, onFinish, videoRef }: SessionPlayer
                   </h3>
                 )}
                 <p className="text-muted-foreground">Hum or chant OM on your exhale if you wish.</p>
-                {sessionPlan.om_mode === 'humming' && sessionPlan.permission_states && !sessionPlan.permission_states.microphone && (
-                    <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground mt-1">
-                        <MicOff className="size-4" /> Microphone visualization is off.
-                    </div>
-                )}
             </div>
              <div>
                 <h3 className="font-semibold">Cues</h3>
