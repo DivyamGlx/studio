@@ -42,7 +42,7 @@ export function SessionPlayer({ sessionPlan, onFinish, videoRef }: SessionPlayer
 
   const totalDuration = sessionPlan.duration_seconds;
   const timeElapsed = totalDuration - timeRemaining;
-  const { cadence_seconds, mode } = sessionPlan;
+  const { cadence_seconds: cadenceSeconds, mode } = sessionPlan;
 
   const isAR = mode === 'arjs' || mode === 'webxr';
 
@@ -61,17 +61,18 @@ export function SessionPlayer({ sessionPlan, onFinish, videoRef }: SessionPlayer
         <div className="text-center bg-muted/50 rounded-lg p-8 aspect-video flex flex-col justify-center items-center relative overflow-hidden">
             {isAR && sessionPlan.camera_enabled ? (
               <video ref={videoRef} className="absolute inset-0 w-full h-full object-cover" autoPlay muted playsInline />
-            ) : null}
-            <div className={cn("relative z-10", isAR && sessionPlan.camera_enabled ? "bg-black/30 text-white p-4 rounded-lg backdrop-blur-sm" : "")}>
-                {(!isAR || !sessionPlan.camera_enabled) && <p className="text-8xl animate-pulse">🧘</p>}
-                <p className="mt-4">{isAR && sessionPlan.camera_enabled ? 'Look through your camera to see the calming orb.' : 'Imagine a calming orb.'}</p>
-            </div>
+            ) : (
+                <div className="relative z-10">
+                    <p className="text-8xl animate-pulse">🧘</p>
+                    <p className="mt-4">Imagine a calming orb.</p>
+                </div>
+            )}
         </div>
         <div className="space-y-4">
             <div className="text-center">
-                {cadence_seconds && (
+                {cadenceSeconds && (
                   <h3 className="font-semibold text-primary text-lg">
-                      Inhale for {cadence_seconds.inhale}, Exhale for {cadence_seconds.exhale}
+                      Inhale for {cadenceSeconds.inhale}, Exhale for {cadenceSeconds.exhale}
                   </h3>
                 )}
                 <p className="text-muted-foreground">Hum or chant OM on your exhale if you wish.</p>
