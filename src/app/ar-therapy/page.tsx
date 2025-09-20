@@ -20,6 +20,7 @@ export default function GuidedSessionPage() {
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const [hasMicPermission, setHasMicPermission] = useState<boolean | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -48,10 +49,8 @@ export default function GuidedSessionPage() {
     if (plan.mode !== '2d') {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        streamRef.current = stream;
         setHasCameraPermission(true);
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-        }
         plan.permission_states.camera = 'granted';
       } catch (error) {
         console.error('Error accessing camera:', error);
@@ -94,10 +93,9 @@ export default function GuidedSessionPage() {
   const handleSessionFinish = () => {
     setSessionState('complete');
     // Stop camera stream
-    if (videoRef.current && videoRef.current.srcObject) {
-        const stream = videoRef.current.srcObject as MediaStream;
-        stream.getTracks().forEach(track => track.stop());
-        videoRef.current.srcObject = null;
+    if (streamRef.current) {
+        streamRef.current.getTracks().forEach(track => track.stop());
+        streamRef.current = null;
     }
     // Here you would typically award points/badges based on sessionPlan.achievements
   }
@@ -108,6 +106,12 @@ export default function GuidedSessionPage() {
     setError(null);
     setIsLoading(false);
   }
+
+  useEffect(() => {
+    if (sessionState === 'playing' && videoRef.current && streamRef.current) {
+      videoRef.current.srcObject = streamRef.current;
+    }
+  }, [sessionState]);
 
   return (
     <div className="p-4 sm:p-6 md:p-8">
