@@ -25,6 +25,32 @@ const stoneColors = [
     'hsl(20 15% 60%)',
 ];
 
+function Butterfly() {
+    const animationDuration = Math.random() * 10 + 10; // 10-20 seconds
+    const animationDelay = Math.random() * 5;
+    const size = Math.random() * 20 + 10; // 10-30px
+    const startY = Math.random() * 80 + 10;
+    const startX = Math.random() > 0.5 ? -5 : 105;
+    const endX = startX > 100 ? -5 : 105;
+
+    return (
+        <div 
+            className="absolute butterfly"
+            style={{
+                top: `${startY}%`,
+                left: `${startX}%`,
+                width: `${size}px`,
+                height: `${size}px`,
+                animation: `fly ${animationDuration}s linear ${animationDelay}s infinite`,
+                '--end-x': `${endX}%`,
+            } as React.CSSProperties}
+        >
+            <div className="wing wing-left"></div>
+            <div className="wing wing-right"></div>
+        </div>
+    )
+}
+
 export default function ZenGardenPage() {
   const [stones, setStones] = useState<Stone[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -90,12 +116,29 @@ export default function ZenGardenPage() {
     <div className="p-4 sm:p-6 md:p-8">
        <style jsx>{`
         .zen-garden {
-            background-color: hsl(35, 20%, 90%);
-            background-image:
-                radial-gradient(circle at 100% 0, transparent 20%, hsl(35, 20%, 85%) 20%, hsl(35, 20%, 85%) 30%, transparent 30%),
-                radial-gradient(circle at 0 100%, transparent 20%, hsl(35, 20%, 85%) 20%, hsl(35, 20%, 85%) 30%, transparent 30%);
-            background-size: 4em 4em;
+            background: linear-gradient(to bottom, #a8e063, #56ab2f);
+            overflow: hidden;
+            position: relative;
         }
+        .tree {
+            position: absolute;
+            bottom: 0;
+            width: 100px;
+            height: 150px;
+        }
+        .tree.tree-1 {
+            left: 5%;
+            width: 120px;
+            height: 180px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 150"><rect x="45" y="100" width="10" height="50" fill="%238B4513"/><path d="M50 0 L100 100 L0 100 Z" fill="%23228B22"/><path d="M50 20 L80 100 L20 100 Z" fill="%2332CD32"/></svg>') no-repeat center center / contain;
+        }
+        .tree.tree-2 {
+            right: 10%;
+            width: 80px;
+            height: 130px;
+             background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 150"><rect x="45" y="100" width="10" height="50" fill="%238B4513"/><path d="M50 0 L100 100 L0 100 Z" fill="%232E8B57"/><path d="M50 20 L80 100 L20 100 Z" fill="%233CB371"/></svg>') no-repeat center center / contain;
+        }
+
         .stone {
           position: absolute;
           border-radius: 50%;
@@ -104,6 +147,36 @@ export default function ZenGardenPage() {
         }
         .stone:hover {
             transform: scale(1.05);
+        }
+
+        .butterfly {
+            position: absolute;
+            transform-style: preserve-3d;
+        }
+        .wing {
+            position: absolute;
+            width: 50%;
+            height: 100%;
+            background-color: #ffcc00;
+            border-radius: 50% 0;
+            animation: flap 0.5s infinite alternate ease-in-out;
+        }
+        .wing-left {
+            left: 0;
+            transform-origin: 100% 50%;
+        }
+        .wing-right {
+            right: 0;
+            transform-origin: 0% 50%;
+        }
+        @keyframes flap {
+            from { transform: rotateY(0deg); }
+            to { transform: rotateY(60deg); }
+        }
+        @keyframes fly {
+            from { transform: translateX(0) translateY(0) rotateZ(0deg); }
+            50% { transform: translateX(calc(var(--end-x) / 2)) translateY(-40px) rotateZ(10deg); }
+            to { transform: translateX(var(--end-x)) translateY(0) rotateZ(0deg); }
         }
       `}</style>
       <header className="mb-8 text-center">
@@ -124,6 +197,12 @@ export default function ZenGardenPage() {
                 className="relative w-full aspect-[4/3] rounded-t-lg cursor-pointer overflow-hidden zen-garden"
                 onClick={handleGardenClick}
               >
+                <div className="tree tree-1"></div>
+                <div className="tree tree-2"></div>
+                <Butterfly />
+                <Butterfly />
+                <Butterfly />
+                
                 {stones.map(stone => (
                   <div
                     key={stone.id}
@@ -135,6 +214,7 @@ export default function ZenGardenPage() {
                       height: `${stone.size * (Math.random() * 0.4 + 0.8)}px`, // oval shape
                       transform: `translate(-50%, -50%) rotate(${stone.rotation}deg)`,
                       backgroundColor: stone.color,
+                      zIndex: Math.round(stone.y) // basic z-indexing
                     }}
                   />
                 ))}
@@ -161,7 +241,7 @@ export default function ZenGardenPage() {
                 <Loader2 className="animate-spin text-primary" size={32} />
               ) : analysis ? (
                  <div className="text-center space-y-2">
-                    <p className="text-sm text-muted-foreground">The AI perceives a sense of:</p>
+                    <p className="text-sm text-muted-foreground">The AI perceives:</p>
                     <p className="text-2xl font-medium font-headline text-primary">{analysis}</p>
                  </div>
               ) : (

@@ -22,7 +22,7 @@ const AnalyzeGardenInteractionInputSchema = z.object({
 export type AnalyzeGardenInteractionInput = z.infer<typeof AnalyzeGardenInteractionInputSchema>;
 
 const AnalyzeGardenInteractionOutputSchema = z.object({
-  analysis: z.string().describe('A single-word mood analysis (e.g., "Calm", "Focused", "Playful", "Scattered", "Balanced", "Enclosed").'),
+  analysis: z.string().describe('A short, personalized, and varied analysis of the user\'s mood based on their stone placements (e.g., "A sense of calm order," "A burst of creative energy," "A moment of focused quiet").'),
 });
 export type AnalyzeGardenInteractionOutput = z.infer<typeof AnalyzeGardenInteractionOutputSchema>;
 
@@ -38,22 +38,28 @@ const prompt = ai.definePrompt({
   output: { schema: AnalyzeGardenInteractionOutputSchema },
   prompt: `You are an expert in interpreting abstract arrangements and inferring emotional states from them. You are analyzing a user's creation in a digital Zen Garden.
 
-The user has placed stones in a virtual sand garden. Your task is to interpret the placement, spacing, and size of these stones to provide a single-word mood analysis.
+The user has placed stones in a virtual sand garden. Your task is to interpret the placement, spacing, and size of these stones to provide a short, personalized, and insightful mood analysis. Avoid being repetitive.
 
 - Clustered, small stones might suggest focus or anxiety.
 - Widely spaced, large stones might suggest openness or loneliness.
 - A balanced, symmetrical arrangement might suggest a desire for order and calm.
 - A random, chaotic placement might suggest a playful or scattered mind.
 - Stones placed only on the edges might suggest feeling enclosed or guarded.
+- A mix of sizes and spacing could indicate complexity or a dynamic state.
 
-Based on the following stone placement data, provide a single, insightful word that describes the potential mood or state of mind of the creator.
+Based on the following stone placement data, provide a brief, insightful phrase that describes the potential mood or state of mind of the creator. Be creative and avoid generic single-word answers. Provide a different kind of answer each time.
+
+Examples of good, varied responses:
+- "A moment of focused quiet"
+- "A burst of creative energy"
+- "A feeling of balanced harmony"
+- "An expression of expansive freedom"
+- "A need for protective structure"
 
 Interactions:
 {{#each interactions}}
 - Stone at ({{x}}%, {{y}}%) with size {{size}}
-{{/each}}
-
-Return only a single word for the analysis.`,
+{{/each}}`,
 });
 
 const analyzeGardenInteractionFlow = ai.defineFlow(
