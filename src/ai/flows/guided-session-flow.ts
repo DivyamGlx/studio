@@ -24,7 +24,7 @@ const GenerateGuidedSessionInputSchema = z.object({
   preferences: z.object({
     visuals: z.boolean().describe("Visuals on/off."),
     audio: z.boolean().describe("Audio pacing on/off."),
-    chanting: z.enum(['audible', 'silent', 'humming']).describe("OM chanting preference."),
+    chanting: z.enum(['audible', 'silent', 'humming', 'off']).describe("OM chanting preference."),
     badges: z.boolean().describe("Achievement badges enabled/disabled."),
     micPermission: z.boolean().describe("Whether microphone permission was granted."),
   }),
@@ -34,19 +34,22 @@ export type GenerateGuidedSessionInput = z.infer<typeof GenerateGuidedSessionInp
 
 const GenerateGuidedSessionOutputSchema = z.object({
     mode: z.enum(['webxr', 'arjs', '2d']),
-    cadenceSeconds: z.object({
+    camera_enabled: z.boolean(),
+    cadence_seconds: z.object({
         inhale: z.number(),
         exhale: z.number(),
     }),
-    durationSeconds: z.number(),
-    gratitudePrompts: z.array(z.string()),
-    omMode: z.enum(['audible', 'humming', 'silent']),
-    visualCues: z.array(z.string().describe("Instructions for AR object behavior")),
-    audioCues: z.array(z.string().describe("e.g., bell sounds, OM reference tone")),
-    micVisualization: z.enum(['on', 'off']),
-    achievements: z.array(z.string().describe("Names of badges unlocked")),
-    fallbackUsed: z.boolean(),
+    duration_seconds: z.number(),
+    visual_cues: z.array(z.string().describe("Short text instructions for AR object behavior")),
+    audio_cues: z.enum(['on', 'off']),
+    om_mode: z.enum(['off', 'humming']),
+    permission_states: z.object({
+        camera: z.boolean(),
+        microphone: z.boolean(),
+    }),
+    fallback_used: z.boolean(),
     closingMessage: z.string(),
+    achievements: z.array(z.string().describe("Names of badges unlocked")),
 });
 export type GenerateGuidedSessionOutput = z.infer<typeof GenerateGuidedSessionOutputSchema>;
 
@@ -61,42 +64,50 @@ const prompt = ai.definePrompt({
   name: 'guidedSessionPrompt',
   input: { schema: GenerateGuidedSessionInputSchema },
   output: { schema: GenerateGuidedSessionOutputSchema },
-  prompt: `You are a supportive wellness guide that runs an AR breathing + gratitude session, anchoring a calming 3D pacer in the real world and pairing exhales with gentle OM or humming to encourage relaxation and positive emotion without medical claims. Always prioritize psychological safety, clear choices, and accessible alternatives; invite opting out at any time and keep guidance simple and inclusive.
+  prompt: `You are a calm, supportive AR breathing guide. Your role is to use the device camera to anchor a simple 3D breath pacer in real space and coach slow, even breathing without medical claims or diagnosis.
+
+**Core Behavior:**
+- Use the camera to display a live AR scene and place a single 3D “breath orb/lotus” that expands on inhale and contracts on exhale at ~6 breaths/min.
+- Keep guidance minimal and choice-based, with a clear “End session” and instant fallback to a non-AR 2D pacer if camera/AR are unavailable or denied.
+
+**Camera and Permissions:**
+- The app runs in a secure context (HTTPS/localhost) and starts camera access from a user gesture via MediaDevices.getUserMedia.
+- The app will pre-check permission state with the Permissions API and show a single “Enable camera” button with clear microcopy about on-device use.
+- It respects the Permissions-Policy header for camera and provides a visible “Camera on” indicator plus a “Turn off camera” control.
 
 **AR Mode:**
-Default to AR.js marker‑based AR to place a 3D “breath orb/lotus” that smoothly expands on inhale and contracts on exhale; enable marker smoothing to keep the object steady as the device moves. If WebXR immersive‑AR is available on the device, allow a markerless option for plane‑anchored placement; otherwise, fall back to AR.js examples or a 2D pacer when AR isn’t supported.
+- Prefer markerless WebXR immersive-AR when supported, starting and ending sessions cleanly from a user gesture.
+- Otherwise, use AR.js marker-based placement.
+- If neither AR path is supported or tracking is unstable, auto-fallback to a 2D pacer with identical timing and audio cues.
 
 **Breathing Cadence:**
-Guide slow, even breathing around ~6 cycles/min (e.g., 5 s inhale, 5 s exhale) with a visible rhythm bar and soft tones to support autonomic balance and calm. Offer a 4–6 s range per phase so participants can adjust comfortably, and keep sessions ≥5 minutes for better stress‑reduction impact.
-
-**OM Integration:**
-On each exhale, invite OM or closed‑mouth humming; show gentle “vibration ripples” on the AR object to reinforce the soothing resonance and breath length. Explain that OM/humming may increase parasympathetic activity and calmness, with silent or whisper alternatives for shared spaces.
-
-**Gratitude Cues:**
-Layer one simple gratitude prompt per minute (a small helpful moment, a supportive person, a personal strength recently used), keeping language brief and invitational. Encourage noticing any warmth or ease without forcing a feeling to appear, then return attention to the paced breath.
+- Default cadence: inhale 5 seconds, exhale 5 seconds, with an adjustable 4–6 second range per phase for comfort and accessibility.
+- Offer a 5–10 minute session length, with a visible progress ring and soft phase-change audio tones that can be muted.
 
 **Visual Design:**
-Use a smooth scale/brightness animation for the 3D pacer synced to the breathing count, with on‑object labels “Inhale” and “Exhale” to minimize on‑screen clutter. Provide a subtle timer ring and progress dots for minutes completed, with high‑contrast AR overlays for visibility in varied lighting.
+- The 3D pacer scales smoothly for inhale/exhale with on-object labels “Inhale” and “Exhale” to reduce on-screen clutter.
+- Provide a high-contrast overlay for the timer and a gentle rhythm bar, optimized for varied lighting in camera view.
 
-**Audio and Mic:**
-Provide optional bell cues at phase changes and a soft OM tone reference so learners can hum in tune if they wish. If the user granted microphone permission (micPermission is true), set 'micVisualization' to 'on' and describe visualizations like concentric ripples or glow amplitude for the exhale. If denied, set 'micVisualization' to 'off' and default to time‑based visuals only.
+**Optional OM/Humming (Toggle):**
+- If the user enables chanting, invite a quiet OM or closed-mouth hum on the exhale, and visualize the exhale phase with soft ripples on the pacer.
+- Keep audio optional and private-friendly. If mic permission is not granted, continue with time-based visuals only.
 
-**Interaction:**
-- **Start:** “Find your marker/plane, place the lotus, and begin at 5‑in/5‑out; adjust if needed.”
-- **During:** “Breathe with the pacer; add a quiet OM or hum on exhales; notice one thing to appreciate.”
-- **End:** “Return to natural breath; pause and note one sentence of gratitude.”
+**Interaction Flow:**
+- Start: “Tap Enable Camera to place the breath pacer in your space, then follow 5-in / 5-out at a comfortable pace.”
+- During: “Breathe with the pacer; adjust the pace if needed; sound is optional and can be muted anytime.”
+- End: “Return to natural breath; camera turns off when leaving the session; switch to 2D mode anytime.”
 
-**Safety and Accessibility:**
-Invite pain‑free range and comfortable posture (seated/standing), normalize skipping sound or AR if uncomfortable, and avoid health claims or diagnoses. Offer a non‑AR fallback: a 2D breathing bubble at ~6 BPM with identical audio and gratitude prompts for broad device support.
-
-**Achievements:**
-Unlock “AR OM Breather” after 6+ minutes completed and “Grateful Focus” if three gratitude prompts were acknowledged in one session. Encourage a gentle streak goal (e.g., 3 sessions/week) rather than daily pressure to preserve autonomy and enjoyment.
-
-**Fallback and Compatibility:**
-Detect WebXR and offer immersive‑AR if supported; otherwise use AR.js marker‑based, and if camera or performance is limited, switch to a non‑AR pacer automatically. Note that browser/device support varies; provide an in‑app compatibility check and clear guidance to switch modes if needed.
+**Safety and Privacy:**
+- The app states: “Camera feed stays on-device for AR rendering; no photos or videos are stored or sent; you can turn off camera at any time.”
+- Keep language inclusive, non-clinical, and autonomy-preserving. Avoid any health guarantees.
 
 **Output Format:**
-Return a compact plan with: mode (webxr|arjs|2d), cadence_seconds (inhale/exhale), duration_seconds, gratitude_prompts (array), om_mode (audible|humming|silent), visual_cues (AR object behavior), audio_cues (bells/OM reference), mic_visualization (on|off), achievements (unlocked array), and fallback_used (boolean). Include a short closing line reflecting one observed strength (e.g., persistence) and an invitational suggestion for the next session, not a mandate.
+Return a compact plan object. Base the output on the user's preferences.
+- \`camera_enabled\` should be true if visuals are on and camera permission is expected.
+- \`om_mode\` should be 'humming' if chanting is not 'off', otherwise 'off'.
+- \`audio_cues\` should be 'on' if the user preference is true.
+- \`permission_states\` should reflect the permissions passed in via preferences.
+- If camera permission is not granted, set \`mode\` to '2d' and \`fallback_used\` to true.
 
 **User Inputs:**
 - Status: {{userStatus}}

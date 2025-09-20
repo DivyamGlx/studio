@@ -17,7 +17,6 @@ type SessionPlayerProps = {
 export function SessionPlayer({ sessionPlan, onFinish, videoRef }: SessionPlayerProps) {
   const [timeRemaining, setTimeRemaining] = useState(sessionPlan.durationSeconds);
   const [isPlaying, setIsPlaying] = useState(true);
-  const [currentPrompt, setCurrentPrompt] = useState(0);
 
   const intervalRef = useRef<NodeJS.Timeout>();
 
@@ -37,16 +36,6 @@ export function SessionPlayer({ sessionPlan, onFinish, videoRef }: SessionPlayer
     }
     return () => clearInterval(intervalRef.current);
   }, [isPlaying, onFinish]);
-
-  useEffect(() => {
-      const promptInterval = Math.floor(sessionPlan.durationSeconds / sessionPlan.gratitudePrompts.length);
-      if (promptInterval > 0) {
-        const promptTimer = setInterval(() => {
-            setCurrentPrompt(p => (p + 1) % sessionPlan.gratitudePrompts.length);
-        }, promptInterval * 1000);
-        return () => clearInterval(promptTimer);
-      }
-  }, [sessionPlan.durationSeconds, sessionPlan.gratitudePrompts.length]);
 
 
   const totalDuration = sessionPlan.durationSeconds;
@@ -68,12 +57,12 @@ export function SessionPlayer({ sessionPlan, onFinish, videoRef }: SessionPlayer
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="text-center bg-muted/50 rounded-lg p-8 aspect-video flex flex-col justify-center items-center relative overflow-hidden">
-            {isAR ? (
+            {isAR && sessionPlan.camera_enabled ? (
               <video ref={videoRef} className="absolute inset-0 w-full h-full object-cover" autoPlay muted playsInline />
             ) : null}
-            <div className={cn("relative z-10", isAR ? "bg-black/30 text-white p-4 rounded-lg backdrop-blur-sm" : "")}>
+            <div className={cn("relative z-10", isAR && sessionPlan.camera_enabled ? "bg-black/30 text-white p-4 rounded-lg backdrop-blur-sm" : "")}>
                 <p className="text-8xl animate-pulse">🧘</p>
-                <p className="mt-4">{isAR ? 'Look through your camera to see the calming orb.' : 'Imagine a calming orb.'}</p>
+                <p className="mt-4">{isAR && sessionPlan.camera_enabled ? 'Look through your camera to see the calming orb.' : 'Imagine a calming orb.'}</p>
             </div>
         </div>
         <div className="space-y-4">
@@ -82,23 +71,17 @@ export function SessionPlayer({ sessionPlan, onFinish, videoRef }: SessionPlayer
                     Inhale for {cadenceSeconds.inhale}, Exhale for {cadenceSeconds.exhale}
                 </h3>
                 <p className="text-muted-foreground">Hum or chant OM on your exhale if you wish.</p>
-                {sessionPlan.micVisualization === 'off' && isAR && (
+                {sessionPlan.om_mode === 'humming' && !sessionPlan.permission_states.microphone && (
                     <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground mt-1">
                         <MicOff className="size-4" /> Microphone visualization is off.
                     </div>
                 )}
             </div>
-            {sessionPlan.gratitudePrompts.length > 0 && (
-              <div>
-                  <h3 className="font-semibold text-primary">Gratitude Focus</h3>
-                  <p className="text-muted-foreground italic">"{sessionPlan.gratitudePrompts[currentPrompt]}"</p>
-              </div>
-            )}
              <div>
                 <h3 className="font-semibold">Cues</h3>
                 <ul className="list-disc list-inside text-muted-foreground text-sm">
-                    {sessionPlan.visualCues.map((cue, i) => <li key={i}>{cue}</li>)}
-                    {sessionPlan.audioCues.map((cue, i) => <li key={i}>{cue}</li>)}
+                    {sessionPlan.visual_cues.map((cue, i) => <li key={i}>{cue}</li>)}
+                    {sessionPlan.audio_cues === 'on' && <li>Audio cues are enabled.</li>}
                 </ul>
             </div>
         </div>

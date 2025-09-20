@@ -34,7 +34,7 @@ const formSchema = z.object({
   space: z.string(),
   visuals: z.boolean().default(true),
   audio: z.boolean().default(true),
-  chanting: z.enum(['audible', 'silent', 'humming']),
+  chanting: z.enum(['audible', 'silent', 'humming', 'off']),
   badges: z.boolean().default(true),
 });
 
@@ -59,7 +59,7 @@ export function SessionSetup({ onSessionStart, onError, isLoading, setIsLoading,
       space: 'Wall space available',
       visuals: true,
       audio: true,
-      chanting: 'audible',
+      chanting: 'off',
       badges: true,
     },
   });
@@ -91,8 +91,16 @@ export function SessionSetup({ onSessionStart, onError, isLoading, setIsLoading,
       const result = await generateGuidedSession(input);
       if (!hasCameraPermission) {
         result.mode = '2d';
-        result.fallbackUsed = true;
+        result.fallback_used = true;
+        result.camera_enabled = false;
+      } else {
+        result.camera_enabled = true;
       }
+      result.permission_states = {
+        camera: hasCameraPermission,
+        microphone: hasMicPermission,
+      }
+
       onSessionStart(result);
     } catch (e: any) {
       console.error(e);
@@ -140,18 +148,19 @@ export function SessionSetup({ onSessionStart, onError, isLoading, setIsLoading,
               name="chanting"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Chanting Preference</FormLabel>
+                  <FormLabel>Chanting/Humming Preference</FormLabel>
                    <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                         <SelectTrigger><SelectValue /></SelectTrigger>
                     </FormControl>
                     <SelectContent>
+                        <SelectItem value="off">Off</SelectItem>
                         <SelectItem value="audible">Audible OM</SelectItem>
                         <SelectItem value="silent">Silent OM</SelectItem>
                         <SelectItem value="humming">Just Humming</SelectItem>
                     </SelectContent>
                    </Select>
-                   <FormDescription>Choose how you'd like to participate in the chanting portion.</FormDescription>
+                   <FormDescription>Choose how you'd like to participate. 'Humming' can use the mic for visualization.</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
