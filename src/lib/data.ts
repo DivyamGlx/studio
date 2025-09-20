@@ -1,3 +1,4 @@
+
 import type { Counselor, Resource, ForumPost, Mood, ARExercise } from './types';
 
 export const counselors: Counselor[] = [
@@ -94,6 +95,41 @@ export const resources: Resource[] = [
     duration: '10 min',
     isPremium: false,
     points: 15,
+  },
+  {
+    id: '7',
+    title: 'Overcoming Social Anxiety',
+    type: 'video',
+    language: 'English',
+    description: 'Practical tips and exercises to help you feel more comfortable in social situations.',
+    imageUrl: 'https://picsum.photos/seed/video3/600/400',
+    imageHint: 'people talking',
+    duration: '12 min',
+    isPremium: false,
+    points: 20,
+  },
+  {
+    id: '8',
+    title: 'Mindful Morning Meditation',
+    type: 'audio',
+    language: 'English',
+    description: 'Start your day with a clear and calm mind. A premium guided audio experience.',
+    imageUrl: 'https://picsum.photos/seed/audio3/600/400',
+    imageHint: 'sunrise yoga',
+    duration: '10 min',
+    isPremium: true,
+    points: 40,
+  },
+  {
+    id: '9',
+    title: 'Building Self-Esteem (Hindi)',
+    type: 'guide',
+    language: 'Hindi',
+    description: 'A step-by-step guide in Hindi to help you build confidence and self-worth.',
+    imageUrl: 'https://picsum.photos/seed/guide3/600/400',
+    imageHint: 'mountain climber',
+    isPremium: false,
+    points: 25,
   }
 ];
 
@@ -109,6 +145,8 @@ export const forumPosts: ForumPost[] = [
     tags: ['work', 'stress', 'anxiety'],
     comments: 12,
     upvotes: 34,
+    hearts: 15,
+    laughs: 2,
   },
   {
     id: '2',
@@ -121,6 +159,8 @@ export const forumPosts: ForumPost[] = [
     tags: ['positivity', 'achievement', 'self-care'],
     comments: 25,
     upvotes: 112,
+    hearts: 88,
+    laughs: 5,
   },
 ];
 

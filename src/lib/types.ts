@@ -46,6 +46,8 @@ export type ForumPost = {
   tags: string[];
   comments: number;
   upvotes: number;
+  hearts: number;
+  laughs: number;
 };
 
 export type Mood = {
