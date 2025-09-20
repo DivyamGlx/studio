@@ -98,8 +98,20 @@ export default function QuizPage() {
   }
 
   return (
-    <div className="p-4 sm:p-6 md:p-8">
-      <Card className="mx-auto max-w-2xl">
+    <div className="p-4 sm:p-6 md:p-8 bg-[#483d8b] min-h-screen">
+      <style jsx>{`
+        .yes-option {
+          background-color: #2e8b57;
+          border-color: #2e8b57;
+          color: white;
+        }
+        .no-option {
+          background-color: #ff69b4;
+          border-color: #ff69b4;
+          color: white;
+        }
+      `}</style>
+      <Card className="mx-auto max-w-2xl bg-white/90">
         <CardHeader className="text-center">
           <CardTitle className="font-headline text-2xl">
             Wellness Check-in
@@ -120,12 +132,12 @@ export default function QuizPage() {
                         value={answers[q.id]}
                         className="flex gap-6"
                     >
-                        <Label className="flex items-center gap-2 cursor-pointer rounded-md border p-3 flex-1 has-[input:checked]:bg-primary/10 has-[input:checked]:border-primary">
-                            <RadioGroupItem value="yes" id={`${q.id}-yes`} />
+                        <Label className={`flex items-center gap-2 cursor-pointer rounded-md border p-3 flex-1 has-[input:checked]:ring-2 has-[input:checked]:ring-offset-2 ${answers[q.id] === 'yes' ? 'yes-option' : ''}`}>
+                            <RadioGroupItem value="yes" id={`${q.id}-yes`} className="border-white text-white"/>
                             Yes
                         </Label>
-                        <Label className="flex items-center gap-2 cursor-pointer rounded-md border p-3 flex-1 has-[input:checked]:bg-primary/10 has-[input:checked]:border-primary">
-                            <RadioGroupItem value="no" id={`${q.id}-no`} />
+                        <Label className={`flex items-center gap-2 cursor-pointer rounded-md border p-3 flex-1 has-[input:checked]:ring-2 has-[input:checked]:ring-offset-2 ${answers[q.id] === 'no' ? 'no-option' : ''}`}>
+                            <RadioGroupItem value="no" id={`${q.id}-no`} className="border-white text-white"/>
                             No
                         </Label>
                     </RadioGroup>
@@ -133,7 +145,7 @@ export default function QuizPage() {
               ))}
             </div>
           ) : (
-            <div className="text-center p-8 bg-secondary/50 rounded-lg">
+            <div className="text-center p-8 bg-yellow-200 rounded-lg">
                 <Check className="mx-auto size-12 bg-green-500 text-white rounded-full p-2" />
                 <h3 className="text-xl font-headline mt-4">{getFeedback().title}</h3>
                 <p className="text-muted-foreground mt-2">{getFeedback().message}</p>
@@ -142,19 +154,24 @@ export default function QuizPage() {
                 
                 <h4 className="font-semibold">Your Results</h4>
                 <p className="text-muted-foreground"><span className="font-bold text-primary">{yesCount}</span> "Yes" answers out of {quizQuestions.length}</p>
+                 <div className="mt-4 flex gap-4 justify-center">
+                    <Button>Let's try it</Button>
+                    <Button variant="outline">Maybe later</Button>
+                </div>
             </div>
           )}
         </CardContent>
-        <CardFooter>
+        <CardFooter className="flex-col gap-4">
             {showResults ? (
                  <Button onClick={handleReset} variant="outline" className="w-full">
                     <RotateCw className="mr-2"/> Take Quiz Again
                 </Button>
             ) : (
                 <Button onClick={handleSubmit} className="w-full" disabled={Object.keys(answers).length !== quizQuestions.length}>
-                    See Results
+                    I'm done, see my results!
                 </Button>
             )}
+             <Button variant="link">Connect with a counselor</Button>
         </CardFooter>
       </Card>
     </div>
