@@ -12,6 +12,7 @@ import {
   ShieldAlert,
   Trophy,
   Flower,
+  FileQuestion,
 } from 'lucide-react';
 import {
   SidebarProvider,
@@ -75,6 +76,11 @@ const navItems: NavItem[] = [
     title: 'Gamification',
     href: '/gamification',
     icon: Trophy,
+  },
+  {
+    title: 'Quiz',
+    href: '/quiz',
+    icon: FileQuestion,
   }
 ];
 
@@ -125,6 +131,11 @@ const protectedNavItems: NavItem[] = [
     icon: Trophy,
   },
   {
+    title: 'Quiz',
+    href: '/quiz',
+    icon: FileQuestion,
+  },
+  {
       title: 'Admin',
       href: '/admin/dashboard',
       icon: ShieldAlert,
@@ -161,6 +172,11 @@ const publicNavItems: NavItem[] = [
     title: 'Zen Garden',
     href: '/zen-garden',
     icon: Flower,
+  },
+  {
+    title: 'Quiz',
+    href: '/quiz',
+    icon: FileQuestion,
   },
 ];
 
